@@ -54,10 +54,17 @@ const sessionStore = new MySQLSessionStore({
 }, pool);
 
 const app = express();
+let sessionStoreReady = false;
 if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(helmet());
 app.use(express.json({ limit: '32kb' }));
+app.use((_req, res, next) => {
+  if (!sessionStoreReady) {
+    return res.status(503).json({ error: 'The application is starting up.' });
+  }
+  next();
+});
 app.use(session({
   store: sessionStore,
   name: 'plantshaven.sid',
@@ -408,11 +415,13 @@ app.use((error, _req, res, _next) => {
 });
 
 const port = Number(process.env.PORT || 3001);
+const server = app.listen(port, () => console.log(`PlantsHaven app listening on port ${port}`));
 try {
   await sessionStore.onReady();
-  app.listen(port, () => console.log(`PlantsHaven app listening on port ${port}`));
+  sessionStoreReady = true;
 } catch (error) {
   console.error('Could not connect to MySQL or initialize the session table:', error);
+  server.close();
   await pool.end();
   process.exitCode = 1;
 }
