@@ -22,7 +22,12 @@ administrator password in frontend environment variables or commit `.env`.
 
 ## Hostinger deployment
 
-Run `npm run build`, then start the project with `npm start` in Hostinger's
-Node.js application manager. Express serves `frontend/dist/` and the API from
-the same origin. Configure the environment variables there and use HTTPS so
-the HTTP-only admin session cookie works.
+Set the application root to the project root (the folder containing the root
+`package.json`), use Node.js 22 and npm, and set the entry file to `server.js`.
+That root entry loads `backend/server.js`.
+
+Set the build command to `npm run build` so `frontend/dist/` exists at runtime;
+leave the output directory unset. Express serves the built frontend and API
+from the same origin. Configure environment variables in Hostinger rather than
+including `.env` files in the deployment archive, and use HTTPS so the
+HTTP-only admin session cookie works.
