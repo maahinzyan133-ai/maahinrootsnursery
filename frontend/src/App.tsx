@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CartProvider } from '@/lib/cart';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -12,12 +12,24 @@ import { OrderHistoryPage } from '@/pages/OrderHistoryPage';
 type Page = 'home' | 'shop' | 'admin' | 'orders';
 
 function App() {
-  const [page, setPage] = useState<Page>(() => window.location.pathname === '/admin' ? 'admin' : 'home');
+  const getPage = (): Page => {
+    if (window.location.pathname === '/admin') return 'admin';
+    if (window.location.pathname === '/orders') return 'orders';
+    if (window.location.pathname === '/shop') return 'shop';
+    return 'home';
+  };
+  const [page, setPage] = useState<Page>(getPage);
+
+  useEffect(() => {
+    const handlePopState = () => setPage(getPage());
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const navigate = (p: Page) => {
     setPage(p);
-    if (p === 'admin') window.history.pushState({}, '', '/admin');
-    if (p !== 'admin' && window.location.pathname === '/admin') window.history.pushState({}, '', '/');
+    const path = p === 'home' ? '/' : `/${p}`;
+    if (window.location.pathname !== path) window.history.pushState({}, '', path);
     window.scrollTo(0, 0);
   };
 

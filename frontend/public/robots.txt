@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://greenhavennursery.in/sitemap.xml
+Sitemap: https://maahingreenloft.in/sitemap.xml

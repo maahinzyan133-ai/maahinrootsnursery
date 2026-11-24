@@ -26,9 +26,9 @@ const CATEGORIES = [
 ];
 
 const TESTIMONIALS = [
-  { name: 'Sourav Dutta', city: 'Kolkata', text: 'We run a garden center in Salt Lake and PlantsHaven delivers healthy plants and helpful care guidance. Ordering by the unit is simple, and delivery is reliable across West Bengal.', rating: 5 },
-  { name: 'Ritika Banerjee', city: 'Howrah', text: 'PlantsHaven helped us refresh our garden with lawn care and landscape guidance. The team is responsive, professional and easy to contact on WhatsApp.', rating: 5 },
-  { name: 'Anirban Ghosh', city: 'Bengaluru', text: 'The fruit saplings arrived healthy and well-packed. PlantsHaven is a dependable local nursery for plants and garden maintenance in West Bengal.', rating: 5 },
+  { name: 'Sourav Dutta', city: 'Kolkata', text: 'Maahin\'s Greenloft delivers healthy plants and helpful care guidance. Ordering by the unit is simple, with reliable support across West Bengal.', rating: 5 },
+  { name: 'Ritika Banerjee', city: 'Howrah', text: 'Maahin\'s Greenloft helped us refresh our garden with lawn care and landscape guidance. The team is responsive and easy to contact on WhatsApp.', rating: 5 },
+  { name: 'Anirban Ghosh', city: 'Bengaluru', text: 'The fruit saplings arrived healthy and well-packed. Maahin\'s Greenloft is a dependable nursery for plants and garden maintenance.', rating: 5 },
 ];
 
 export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
@@ -58,9 +58,9 @@ export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
   return (
     <div className="min-h-screen">
       <SEO
-        title="PlantsHaven India | Plants, Lawn Care & Landscape Services in Hudarait, West Bengal"
-        description="PlantsHaven India sells indoor, flowering, fruit, outdoor and medicinal plants by the unit in Hudarait, West Bengal, and provides grass maintenance, lawn care and landscape services."
-        keywords="plant nursery Hudarait, buy plants online West Bengal, grass maintenance Hudarait, lawn care West Bengal, landscape service Hudarait, garden maintenance West Bengal, PlantsHaven India"
+        title="Maahin's Greenloft | Plants, Lawn Care & Landscape Services"
+        description="Maahin's Greenloft sells indoor, flowering, fruit, outdoor and medicinal plants by the unit and provides lawn care, garden maintenance and landscape services."
+        keywords="plant nursery, buy plants online, grass maintenance, lawn care, landscape service, garden maintenance, Maahin's Greenloft"
       />
 
       {/* Hero Section */}
@@ -118,7 +118,7 @@ export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
               <div className="relative">
                 <img
                   src="https://images.pexels.com/photos/32557128/pexels-photo-32557128.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
-                  alt="PlantsHaven India nursery greenhouse in Hudarait West Bengal"
+                  alt="Maahin's Greenloft plant nursery and greenhouse"
                   className="rounded-3xl shadow-2xl shadow-black/25 object-cover w-full h-[250px] sm:h-[360px] lg:h-[480px]"
                 />
                 <div className="absolute -bottom-3 left-2 sm:-bottom-5 sm:-left-5 bg-white rounded-2xl shadow-xl p-3 sm:p-4 flex items-center gap-3 animate-float" style={{ animationDelay: '0.5s' }}>
@@ -311,7 +311,7 @@ export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
               A Local Team for Greener Spaces
             </h2>
             <p className="text-sm text-leaf-200/80 max-w-2xl mx-auto">
-              From a single plant order to complete lawn and landscape maintenance, PlantsHaven India helps homes, offices, gardens and businesses across West Bengal.
+              From a single plant order to complete lawn and landscape maintenance, Maahin's Greenloft helps homes, offices, gardens and businesses.
             </p>
           </div>
 
@@ -387,7 +387,7 @@ export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
               Make Your Space Greener Today
             </h2>
             <p className="text-leaf-50/90 text-base max-w-xl mx-auto mb-7">
-              Order plants by the unit or contact PlantsHaven India for grass maintenance, lawn care and landscape services in Hudarait, West Bengal.
+              Order plants by the unit or contact Maahin's Greenloft for grass maintenance, lawn care and landscape services.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button
@@ -444,7 +444,7 @@ function BestsellerCard({ product, onAddToCart, onView, index }: {
       <div className="relative aspect-square overflow-hidden bg-leaf-50 cursor-pointer" onClick={() => onView(product)}>
         <img
           src={product.image_url ?? ''}
-          alt={`${product.name} from PlantsHaven India plant nursery West Bengal`}
+          alt={`${product.name} from Maahin's Greenloft plant nursery`}
           loading="lazy"
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
         />

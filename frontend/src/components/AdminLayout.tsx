@@ -101,7 +101,7 @@ function SidebarContent({ active, onSelect }: { active: string; onSelect: (s: st
           </div>
           <div>
             <div className="font-display text-base font-700 text-white leading-none">
-              PlantsHaven
+              Maahin's Greenloft
             </div>
             <div className="text-[10px] text-leaf-400 tracking-[0.15em] uppercase mt-0.5">
               Admin Panel

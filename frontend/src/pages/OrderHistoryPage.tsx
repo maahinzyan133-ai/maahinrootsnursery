@@ -83,7 +83,7 @@ export function OrderHistoryPage({ onBack }: Props) {
               value={searchOrderNumber}
               onChange={(e) => setSearchOrderNumber(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && searchOrders()}
-              placeholder="Order number (PH-XXXXXXXX)"
+              placeholder="Order number (MG-XXXXXXXX)"
               className="min-w-0 px-4 py-2.5 bg-leaf-50/50 border border-leaf-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-leaf-400"
             />
             <button

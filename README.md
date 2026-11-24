@@ -1,4 +1,4 @@
-# PlantsHaven India
+# Maahin's Greenloft
 
 The project is organized as separate frontend and backend workspaces:
 

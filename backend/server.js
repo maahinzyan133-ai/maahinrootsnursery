@@ -67,7 +67,7 @@ app.use((_req, res, next) => {
 });
 app.use(session({
   store: sessionStore,
-  name: 'plantshaven.sid',
+  name: 'maahinsgreenloft.sid',
   secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
@@ -204,7 +204,7 @@ app.post('/api/auth/login', authLimiter, asyncRoute(async (req, res) => {
 app.post('/api/auth/logout', (req, res, next) => {
   req.session.destroy((error) => {
     if (error) return next(error);
-    res.clearCookie('plantshaven.sid', { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' });
+    res.clearCookie('maahinsgreenloft.sid', { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' });
     res.json({ authenticated: false });
   });
 });
@@ -328,7 +328,7 @@ app.post('/api/orders', asyncRoute(async (req, res) => {
       orderItems.push({ product_id: id, name: product.name, quantity, price });
     }
     const shipping = subtotal >= 499 ? 0 : 49;
-    const orderNumber = `PH-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+    const orderNumber = `MG-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
     await connection.execute(
       'INSERT INTO orders (order_number, customer_name, email, phone, business_name, address_line, city, state, pincode, items, subtotal, shipping, total, payment_method, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [
@@ -358,7 +358,7 @@ app.post('/api/orders', asyncRoute(async (req, res) => {
 app.get('/api/orders', asyncRoute(async (req, res) => {
   const email = String(req.query.email ?? '').trim().toLowerCase();
   const orderNumber = String(req.query.order_number ?? '').trim().toUpperCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^PH-[A-F0-9]{8}$/.test(orderNumber)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^MG-[A-F0-9]{8}$/.test(orderNumber)) {
     throw new ApiError(422, 'Enter the email address and order number from your confirmation.');
   }
   const [rows] = await pool.execute(
@@ -415,7 +415,7 @@ app.use((error, _req, res, _next) => {
 });
 
 const port = Number(process.env.PORT || 3001);
-const server = app.listen(port, () => console.log(`PlantsHaven app listening on port ${port}`));
+const server = app.listen(port, () => console.log(`Maahin's Greenloft app listening on port ${port}`));
 try {
   await sessionStore.onReady();
   sessionStoreReady = true;

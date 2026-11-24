@@ -234,7 +234,7 @@ export function CheckoutModal() {
                 <CheckCircle2 className="w-10 h-10 text-white" />
               </div>
               <h3 className="font-display text-2xl font-700 text-leaf-900 mb-2">Order Placed!</h3>
-              <p className="text-sm text-leaf-600 mb-1">Thank you for choosing PlantsHaven India.</p>
+              <p className="text-sm text-leaf-600 mb-1">Thank you for choosing Maahin's Greenloft.</p>
               <p className="text-sm text-leaf-500 mb-5">Save your order number to track this purchase using {form.email}.</p>
 
               <div className="inline-flex items-center gap-2 px-5 py-3 bg-leaf-50 rounded-xl border border-leaf-100 mb-5">

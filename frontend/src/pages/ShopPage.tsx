@@ -136,9 +136,9 @@ export function ShopPage() {
   return (
     <div className="min-h-screen">
       <SEO
-        title="Shop Plants by Unit | PlantsHaven India, Hudarait West Bengal"
-        description="Shop indoor, flowering, fruit, outdoor and medicinal plants by the unit from PlantsHaven India in Hudarait, West Bengal. Order online with delivery options."
-        keywords="buy plants online by unit West Bengal, plant nursery Hudarait, indoor plants, flowering plants, fruit plants, PlantsHaven India"
+        title="Shop Plants by Unit | Maahin's Greenloft"
+        description="Shop indoor, flowering, fruit, outdoor and medicinal plants by the unit from Maahin's Greenloft."
+        keywords="buy plants online, plant nursery, indoor plants, flowering plants, fruit plants, Maahin's Greenloft"
       />
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-br from-leaf-500 via-leaf-600 to-leaf-700 text-white">
@@ -157,7 +157,7 @@ export function ShopPage() {
               All Plants
             </h1>
             <p className="text-base lg:text-lg text-leaf-50/90 leading-relaxed max-w-xl mx-auto">
-              Choose healthy plants by the unit and order online from PlantsHaven India, Hudarait, West Bengal.
+              Choose healthy plants by the unit and order online from Maahin's Greenloft.
             </p>
           </div>
 
