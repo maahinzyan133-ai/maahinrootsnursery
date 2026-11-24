@@ -27,7 +27,9 @@ export function OrdersSection({ orders, onStatusChange }: Props) {
     if (statusFilter !== 'All' && o.status !== statusFilter) return false;
     if (search.trim()) {
       const q = search.toLowerCase();
-      return o.order_number.toLowerCase().includes(q) || o.customer_name.toLowerCase().includes(q);
+      return o.order_number.toLowerCase().includes(q)
+        || o.customer_name.toLowerCase().includes(q)
+        || o.phone.includes(q);
     }
     return true;
   });
@@ -114,7 +116,8 @@ export function OrdersSection({ orders, onStatusChange }: Props) {
             </div>
             <div className="space-y-3 text-sm">
               <Row label="Customer" value={viewing.customer_name} />
-              <Row label="Email" value={viewing.email} />
+              <Row label="Mobile" value={viewing.phone} />
+              <Row label="Address" value={`${viewing.address_line}, ${viewing.city}, ${viewing.state} — ${viewing.pincode}`} />
               <Row label="Items" value={String(viewing.items_count)} />
               <Row label="Date" value={new Date(viewing.created_at).toLocaleDateString('en-IN')} />
               <Row label="Status" value={viewing.status} />

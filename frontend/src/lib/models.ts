@@ -30,7 +30,6 @@ export type OrderRow = {
   id: string;
   order_number: string;
   customer_name: string;
-  email: string;
   phone: string;
   address_line: string;
   city: string;
@@ -40,7 +39,6 @@ export type OrderRow = {
   subtotal: number;
   shipping: number;
   total: number;
-  payment_method: string;
   status: string;
   created_at: string;
 };

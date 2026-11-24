@@ -12,7 +12,11 @@ export type Order = {
   id: string;
   order_number: string;
   customer_name: string;
-  email: string;
+  phone: string;
+  address_line: string;
+  city: string;
+  state: string;
+  pincode: string;
   total: number;
   status: 'Pending' | 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
   items_count: number;
@@ -22,9 +26,9 @@ export type Order = {
 export type Customer = {
   id: string;
   name: string;
-  email: string;
+  phone: string;
   orders: number;
-  total_spent: number;
+  total_order_value: number;
   joined_at: string;
 };
 

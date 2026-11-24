@@ -21,9 +21,7 @@ CREATE TABLE IF NOT EXISTS orders (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   order_number VARCHAR(32) NOT NULL UNIQUE,
   customer_name VARCHAR(255) NOT NULL,
-  email VARCHAR(255) NOT NULL,
   phone VARCHAR(30) NOT NULL,
-  business_name VARCHAR(255) NULL,
   address_line TEXT NOT NULL,
   city VARCHAR(150) NOT NULL,
   state VARCHAR(150) NOT NULL,
@@ -32,10 +30,9 @@ CREATE TABLE IF NOT EXISTS orders (
   subtotal INT UNSIGNED NOT NULL,
   shipping INT UNSIGNED NOT NULL,
   total INT UNSIGNED NOT NULL,
-  payment_method VARCHAR(30) NOT NULL DEFAULT 'COD',
   status ENUM('Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled') NOT NULL DEFAULT 'Processing',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_orders_email_number (email, order_number),
+  INDEX idx_orders_phone_number (phone, order_number),
   INDEX idx_orders_created_at (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

@@ -11,9 +11,9 @@ export function CustomersSection({ customers }: Props) {
           <thead>
             <tr className="border-b border-leaf-100 bg-leaf-50/50">
               <th className="text-left px-5 py-3 font-600 text-leaf-700">Customer</th>
-              <th className="text-left px-4 py-3 font-600 text-leaf-700 hidden sm:table-cell">Email</th>
+              <th className="text-left px-4 py-3 font-600 text-leaf-700 hidden sm:table-cell">Mobile</th>
               <th className="text-left px-4 py-3 font-600 text-leaf-700">Orders</th>
-              <th className="text-left px-4 py-3 font-600 text-leaf-700">Total Spent</th>
+              <th className="text-left px-4 py-3 font-600 text-leaf-700">Order Value</th>
               <th className="text-left px-4 py-3 font-600 text-leaf-700 hidden md:table-cell">Joined</th>
             </tr>
           </thead>
@@ -28,9 +28,9 @@ export function CustomersSection({ customers }: Props) {
                     <span className="font-600 text-leaf-900">{c.name}</span>
                   </div>
                 </td>
-                <td className="px-4 py-3 text-leaf-600 hidden sm:table-cell">{c.email}</td>
+                <td className="px-4 py-3 text-leaf-600 hidden sm:table-cell">{c.phone}</td>
                 <td className="px-4 py-3 font-600 text-leaf-900">{c.orders}</td>
-                <td className="px-4 py-3 font-600 text-leaf-900">{formatINR(c.total_spent)}</td>
+                <td className="px-4 py-3 font-600 text-leaf-900">{formatINR(c.total_order_value)}</td>
                 <td className="px-4 py-3 text-leaf-500 hidden md:table-cell">
                   {new Date(c.joined_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </td>

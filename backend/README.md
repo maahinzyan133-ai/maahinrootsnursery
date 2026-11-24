@@ -7,6 +7,9 @@ hosting.
 ## Local development
 
 1. Create a MySQL database and import [`schema.mysql.sql`](./schema.mysql.sql).
+   For an existing installation, apply the one-time migration
+   [`001_guest_orders_without_payment.mysql.sql`](./migrations/001_guest_orders_without_payment.mysql.sql)
+   before deploying the updated application.
 2. Copy `.env.example` to `.env` and set the database connection, a long random
    `SESSION_SECRET`, administrator email, and bcrypt password hash.
 3. From the project root, run `npm install` and then `npm run dev`.
@@ -19,6 +22,11 @@ npm run hash-password --workspace backend -- "your-strong-password"
 
 Set the output as `ADMIN_PASSWORD_HASH`. Do not put database credentials or the
 administrator password in frontend environment variables or commit `.env`.
+
+Customers place guest orders with their name, mobile number, and delivery
+address. Customer accounts and payment processing are not part of this site.
+Order tracking uses the order number and mobile number; payment details are not
+stored.
 
 ## Hostinger deployment
 

@@ -10,7 +10,7 @@ type Props = {
 };
 
 export function OverviewSection({ products, orders, customers }: Props) {
-  const totalRevenue = orders
+  const totalOrderValue = orders
     .filter((o) => o.status !== 'Cancelled')
     .reduce((sum, o) => sum + o.total, 0);
   const lowStock = products.filter((p) => p.stock > 0 && p.stock <= 10);
@@ -19,8 +19,8 @@ export function OverviewSection({ products, orders, customers }: Props) {
 
   const stats = [
     {
-      label: 'Total Revenue',
-      value: formatINR(totalRevenue),
+      label: 'Order Value',
+      value: formatINR(totalOrderValue),
       change: '+12.5%',
       up: true,
       icon: IndianRupee,

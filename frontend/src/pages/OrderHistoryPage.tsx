@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Package, Search, ChevronRight, MapPin, CreditCard, Calendar, ArrowLeft } from 'lucide-react';
+import { Package, Search, ChevronRight, MapPin, Calendar, ArrowLeft } from 'lucide-react';
 import { api } from '@/lib/api';
 import type { OrderRow } from '@/lib/models';
 import { formatINR } from '@/lib/constants';
@@ -19,21 +19,21 @@ const STATUS_COLORS: Record<string, string> = {
 export function OrderHistoryPage({ onBack }: Props) {
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(false);
-  const [searchEmail, setSearchEmail] = useState('');
+  const [searchPhone, setSearchPhone] = useState('');
   const [searchOrderNumber, setSearchOrderNumber] = useState('');
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<OrderRow | null>(null);
 
   const searchOrders = async () => {
-    if (!searchEmail.trim() || !searchOrderNumber.trim()) return;
+    if (!searchPhone.trim() || !searchOrderNumber.trim()) return;
     setLoading(true);
     setSearched(true);
     setError(null);
     try {
       const data = await api<OrderRow[]>('orders', {
         query: {
-          email: searchEmail.trim(),
+          phone: searchPhone.replace(/\s/g, ''),
           order_number: searchOrderNumber.trim(),
         },
       });
@@ -57,24 +57,24 @@ export function OrderHistoryPage({ onBack }: Props) {
           >
             <ArrowLeft className="w-4 h-4" /> Back to Shop
           </button>
-          <h1 className="font-display text-3xl sm:text-4xl font-700 mb-2">Order History</h1>
-          <p className="text-leaf-50/90 text-sm">Track your past nursery purchases and their status.</p>
+          <h1 className="font-display text-3xl sm:text-4xl font-700 mb-2">Track an Order</h1>
+          <p className="text-leaf-50/90 text-sm">Use the mobile number and order number from your confirmation.</p>
         </div>
       </div>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Search bar */}
         <div className="bg-white rounded-2xl border border-leaf-100 p-4 mb-6 shadow-sm">
-          <p className="text-sm font-600 text-leaf-800 mb-2">Find your order using your email and order number</p>
+          <p className="text-sm font-600 text-leaf-800 mb-2">Find your order using your mobile number and order number</p>
           <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_14rem_auto] gap-2">
             <div className="relative flex-1">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-leaf-400" />
               <input
-                type="email"
-                value={searchEmail}
-                onChange={(e) => setSearchEmail(e.target.value)}
+                type="tel"
+                value={searchPhone}
+                onChange={(e) => setSearchPhone(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && searchOrders()}
-                placeholder="Enter your email (e.g. rahul@email.com)"
+                placeholder="Enter your 10-digit mobile number"
                 className="w-full pl-10 pr-4 py-2.5 bg-leaf-50/50 border border-leaf-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-leaf-400"
               />
             </div>
@@ -83,12 +83,12 @@ export function OrderHistoryPage({ onBack }: Props) {
               value={searchOrderNumber}
               onChange={(e) => setSearchOrderNumber(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && searchOrders()}
-              placeholder="Order number (MG-XXXXXXXX)"
+              placeholder="Order number (MG-...)"
               className="min-w-0 px-4 py-2.5 bg-leaf-50/50 border border-leaf-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-leaf-400"
             />
             <button
               onClick={searchOrders}
-              disabled={!searchEmail.trim() || !searchOrderNumber.trim()}
+              disabled={!searchPhone.trim() || !searchOrderNumber.trim()}
               className="px-5 py-2.5 bg-gradient-to-r from-leaf-500 to-leaf-600 hover:from-leaf-600 hover:to-leaf-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-600 rounded-xl transition-colors shadow-sm"
             >
               Search
@@ -116,7 +116,7 @@ export function OrderHistoryPage({ onBack }: Props) {
               {searched ? 'No matching order found' : 'Look up an order'}
             </h3>
             <p className="text-sm text-leaf-500">
-              {searched ? 'Check that your email and order number match your order confirmation.' : 'Enter the email and order number from your order confirmation.'}
+              {searched ? 'Check that your mobile number and order number match your order confirmation.' : 'Enter the mobile number and order number from your order confirmation.'}
             </p>
           </div>
         ) : (
@@ -172,10 +172,7 @@ export function OrderHistoryPage({ onBack }: Props) {
                         <MapPin className="w-3.5 h-3.5 text-leaf-400 mt-0.5 flex-shrink-0" />
                         <span>{order.address_line}, {order.city}, {order.state} — {order.pincode}</span>
                       </p>
-                      <p className="text-sm text-leaf-500 flex items-center gap-1.5 mt-1.5">
-                        <CreditCard className="w-3.5 h-3.5 text-leaf-400" />
-                        {order.payment_method === 'COD' ? 'Cash on Delivery' : order.payment_method}
-                      </p>
+                      <p className="text-sm text-leaf-500 mt-1.5">Contact: {order.phone}</p>
                     </div>
                   </div>
 
@@ -204,10 +201,8 @@ export function OrderHistoryPage({ onBack }: Props) {
             </div>
             <div className="space-y-3 text-sm">
               <DetailRow label="Customer" value={selectedOrder.customer_name} />
-              <DetailRow label="Email" value={selectedOrder.email} />
               <DetailRow label="Phone" value={selectedOrder.phone} />
               <DetailRow label="Address" value={`${selectedOrder.address_line}, ${selectedOrder.city}, ${selectedOrder.state} — ${selectedOrder.pincode}`} />
-              <DetailRow label="Payment" value={selectedOrder.payment_method === 'COD' ? 'Cash on Delivery' : selectedOrder.payment_method} />
               <DetailRow label="Status" value={selectedOrder.status} />
               <div className="border-t border-leaf-100 pt-3">
                 <p className="text-xs font-600 text-leaf-500 uppercase mb-2">Items</p>

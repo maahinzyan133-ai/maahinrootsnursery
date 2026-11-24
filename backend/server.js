@@ -275,18 +275,15 @@ app.post('/api/reviews', asyncRoute(async (req, res) => {
 
 app.post('/api/orders', asyncRoute(async (req, res) => {
   const name = requiredString(req.body?.customer_name, 'customer name', 255);
-  const email = requiredString(req.body?.email, 'email', 255).toLowerCase();
-  const phone = requiredString(req.body?.phone, 'phone', 30);
+  const phone = requiredString(req.body?.phone, 'phone', 30).replace(/\s/g, '');
   const address = requiredString(req.body?.address_line, 'address', 2000);
   const city = requiredString(req.body?.city, 'city', 150);
   const state = requiredString(req.body?.state, 'state', 150);
   const pincode = requiredString(req.body?.pincode, 'pincode', 6);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(pincode)) {
-    throw new ApiError(422, 'Enter a valid email address and 6-digit pincode.');
+  if (!/^\d{6}$/.test(pincode)) {
+    throw new ApiError(422, 'Enter a valid 6-digit pincode.');
   }
-  if (!/^\d{10}$/.test(phone.replace(/\s/g, ''))) throw new ApiError(422, 'Phone number must contain 10 digits.');
-  const payment = req.body.payment_method;
-  if (!['COD', 'UPI', 'Card'].includes(payment)) throw new ApiError(422, 'Invalid payment method.');
+  if (!/^\d{10}$/.test(phone)) throw new ApiError(422, 'Phone number must contain 10 digits.');
   const items = req.body.items;
   if (!Array.isArray(items) || items.length < 1 || items.length > 50) {
     throw new ApiError(422, 'Your cart is empty or contains too many products.');
@@ -328,14 +325,12 @@ app.post('/api/orders', asyncRoute(async (req, res) => {
       orderItems.push({ product_id: id, name: product.name, quantity, price });
     }
     const shipping = subtotal >= 499 ? 0 : 49;
-    const orderNumber = `MG-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+    const orderNumber = `MG-${crypto.randomBytes(6).toString('hex').toUpperCase()}`;
     await connection.execute(
-      'INSERT INTO orders (order_number, customer_name, email, phone, business_name, address_line, city, state, pincode, items, subtotal, shipping, total, payment_method, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO orders (order_number, customer_name, phone, address_line, city, state, pincode, items, subtotal, shipping, total, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [
-        orderNumber, name, email, phone,
-        typeof req.body.business_name === 'string' ? req.body.business_name.trim() || null : null,
-        address, city, state, pincode, JSON.stringify(orderItems), subtotal,
-        shipping, subtotal + shipping, payment, 'Processing',
+        orderNumber, name, phone, address, city, state, pincode,
+        JSON.stringify(orderItems), subtotal, shipping, subtotal + shipping, 'Processing',
       ]
     );
     for (const [id, quantity] of quantities) {
@@ -356,14 +351,14 @@ app.post('/api/orders', asyncRoute(async (req, res) => {
 }));
 
 app.get('/api/orders', asyncRoute(async (req, res) => {
-  const email = String(req.query.email ?? '').trim().toLowerCase();
+  const phone = String(req.query.phone ?? '').replace(/\s/g, '');
   const orderNumber = String(req.query.order_number ?? '').trim().toUpperCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^MG-[A-F0-9]{8}$/.test(orderNumber)) {
-    throw new ApiError(422, 'Enter the email address and order number from your confirmation.');
+  if (!/^\d{10}$/.test(phone) || !/^MG-[A-F0-9]{8,12}$/.test(orderNumber)) {
+    throw new ApiError(422, 'Enter a valid mobile number and order number from your confirmation.');
   }
   const [rows] = await pool.execute(
-    'SELECT * FROM orders WHERE email = ? AND order_number = ? ORDER BY created_at DESC',
-    [email, orderNumber]
+    "SELECT * FROM orders WHERE REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+91', '') = ? AND order_number = ? ORDER BY created_at DESC",
+    [phone, orderNumber]
   );
   res.json(rows.map(orderRow));
 }));
@@ -387,13 +382,13 @@ app.patch('/api/admin/orders/:id', requireAdmin, asyncRoute(async (req, res) => 
 
 app.get('/api/admin/customers', requireAdmin, asyncRoute(async (_req, res) => {
   const [rows] = await pool.query(
-    "SELECT MIN(id) AS id, MAX(customer_name) AS name, email, COUNT(*) AS orders, SUM(CASE WHEN status != 'Cancelled' THEN total ELSE 0 END) AS total_spent, MIN(created_at) AS joined_at FROM orders GROUP BY email ORDER BY joined_at DESC"
+    "SELECT MIN(id) AS id, MAX(customer_name) AS name, phone, COUNT(*) AS orders, SUM(CASE WHEN status != 'Cancelled' THEN total ELSE 0 END) AS total_order_value, MIN(created_at) AS joined_at FROM orders GROUP BY phone ORDER BY joined_at DESC"
   );
   res.json(rows.map((customer) => ({
     ...customer,
     id: String(customer.id),
     orders: Number(customer.orders),
-    total_spent: Number(customer.total_spent),
+    total_order_value: Number(customer.total_order_value),
   })));
 }));
 
