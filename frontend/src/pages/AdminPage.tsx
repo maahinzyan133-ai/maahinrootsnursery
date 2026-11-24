@@ -41,7 +41,15 @@ export function AdminPage({ onExit }: Props) {
   return (
     <AdminLayout active={active} onSelect={setActive} onSignOut={handleSignOut}>
       {error && <div className="mb-5 p-4 bg-clay-50 border border-clay-200 rounded-xl text-sm text-clay-700">{error}</div>}
-      {active === 'Overview' && <OverviewSection products={products} orders={orders} customers={customers} />}
+      {active === 'Overview' && (
+        <OverviewSection
+          products={products}
+          orders={orders}
+          customers={customers}
+          loading={loading}
+          onNavigate={setActive}
+        />
+      )}
       {active === 'Products' && <ProductsSection products={products} onSave={saveProduct} onDelete={deleteProduct} />}
       {active === 'Categories' && <CategoriesSection products={products} />}
       {active === 'Orders' && <OrdersSection orders={orders} onStatusChange={updateOrderStatus} />}

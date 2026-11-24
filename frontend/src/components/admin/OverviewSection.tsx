@@ -1,4 +1,4 @@
-import { Package, ShoppingCart, Users, IndianRupee, TrendingUp, ArrowUpRight, ArrowDownRight, Leaf } from 'lucide-react';
+import { Package, ShoppingCart, Users, IndianRupee, TrendingUp, ArrowDownRight, Leaf } from 'lucide-react';
 import type { Product } from '@/lib/models';
 import type { Order, Customer } from '@/lib/types';
 import { formatINR } from '@/lib/constants';
@@ -7,9 +7,11 @@ type Props = {
   products: Product[];
   orders: Order[];
   customers: Customer[];
+  loading: boolean;
+  onNavigate: (section: string) => void;
 };
 
-export function OverviewSection({ products, orders, customers }: Props) {
+export function OverviewSection({ products, orders, customers, loading, onNavigate }: Props) {
   const totalOrderValue = orders
     .filter((o) => o.status !== 'Cancelled')
     .reduce((sum, o) => sum + o.total, 0);
@@ -21,34 +23,34 @@ export function OverviewSection({ products, orders, customers }: Props) {
     {
       label: 'Order Value',
       value: formatINR(totalOrderValue),
-      change: '+12.5%',
-      up: true,
+      detail: `${orders.filter((order) => order.status !== 'Cancelled').length} active orders`,
       icon: IndianRupee,
       tint: 'bg-leaf-100 text-leaf-700',
+      section: 'Orders',
     },
     {
       label: 'Orders',
       value: String(orders.length),
-      change: '+8.2%',
-      up: true,
+      detail: `${orders.filter((order) => order.status === 'Pending' || order.status === 'Processing').length} need attention`,
       icon: ShoppingCart,
       tint: 'bg-clay-100 text-clay-700',
+      section: 'Orders',
     },
     {
       label: 'Products',
       value: String(products.length),
-      change: '+3',
-      up: true,
+      detail: `${products.filter((product) => product.is_active).length} active listings`,
       icon: Package,
       tint: 'bg-blue-100 text-blue-700',
+      section: 'Products',
     },
     {
       label: 'Customers',
       value: String(customers.length),
-      change: '+5.1%',
-      up: true,
+      detail: 'Unique customer phone numbers',
       icon: Users,
       tint: 'bg-amber-100 text-amber-700',
+      section: 'Customers',
     },
   ];
 
@@ -63,25 +65,34 @@ export function OverviewSection({ products, orders, customers }: Props) {
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+        <div>
+          <p className="text-xs font-700 uppercase tracking-[0.16em] text-leaf-500">Dashboard</p>
+          <h2 className="mt-1 font-display text-2xl sm:text-3xl font-700 text-leaf-900">Store overview</h2>
+        </div>
+        <p className="text-sm text-leaf-500">
+          {new Intl.DateTimeFormat('en-IN', { dateStyle: 'long' }).format(new Date())}
+        </p>
+      </div>
+
       {/* Stat cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {stats.map((s) => (
-          <div
+          <button
             key={s.label}
-            className="bg-white rounded-2xl p-5 border border-leaf-100 hover:shadow-md transition-shadow"
+            type="button"
+            onClick={() => onNavigate(s.section)}
+            className="bg-white text-left rounded-2xl p-5 border border-leaf-100 hover:border-leaf-300 hover:shadow-md transition-all"
           >
             <div className="flex items-start justify-between mb-4">
               <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${s.tint}`}>
                 <s.icon className="w-5 h-5" />
               </div>
-              <span className={`flex items-center gap-0.5 text-xs font-600 ${s.up ? 'text-leaf-600' : 'text-clay-600'}`}>
-                {s.up ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-                {s.change}
-              </span>
             </div>
             <p className="text-sm text-leaf-500 mb-1">{s.label}</p>
-            <p className="font-display text-2xl font-700 text-leaf-900">{s.value}</p>
-          </div>
+            <p className="font-display text-2xl font-700 text-leaf-900">{loading ? '...' : s.value}</p>
+            <p className="mt-2 text-xs text-leaf-500">{s.detail}</p>
+          </button>
         ))}
       </div>
 
@@ -90,7 +101,13 @@ export function OverviewSection({ products, orders, customers }: Props) {
         <div className="lg:col-span-2 bg-white rounded-2xl border border-leaf-100 overflow-hidden">
           <div className="flex items-center justify-between p-5 border-b border-leaf-100">
             <h3 className="font-display text-base font-700 text-leaf-900">Recent Orders</h3>
-            <button className="text-sm font-600 text-leaf-600 hover:text-leaf-700">View all</button>
+            <button
+              type="button"
+              onClick={() => onNavigate('Orders')}
+              className="text-sm font-600 text-leaf-600 hover:text-leaf-700"
+            >
+              View all
+            </button>
           </div>
           <div className="divide-y divide-leaf-50">
             {recentOrders.map((o) => (
@@ -107,6 +124,9 @@ export function OverviewSection({ products, orders, customers }: Props) {
                 </div>
               </div>
             ))}
+            {!loading && recentOrders.length === 0 && (
+              <div className="px-5 py-12 text-center text-sm text-leaf-500">No orders received yet.</div>
+            )}
           </div>
         </div>
 
