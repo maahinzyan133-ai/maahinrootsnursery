@@ -43,10 +43,10 @@ export function AdminAuth({ onBack, onLogin }: Props) {
           <ArrowLeft className="w-4 h-4" /> Back to website
         </button>
         <div className="flex items-center gap-3 mb-7">
-          <img src="/maahins-greenloft-logo.svg" alt="Maahin's Greenloft" className="w-14 h-14 object-contain rounded-full" />
+          <img src="/maahin-roots-nursery-badge.png" alt="Maahin Roots Nursery" className="w-14 h-14 object-contain rounded-full" />
           <div>
             <h1 className="font-display text-2xl font-700 text-leaf-900">Admin access</h1>
-            <p className="text-sm text-leaf-500">Manage Maahin's Greenloft</p>
+            <p className="text-sm text-leaf-500">Manage Maahin Roots Nursery</p>
           </div>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">

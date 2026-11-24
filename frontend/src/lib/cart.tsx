@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
 import type { CartItem } from './types';
 import type { Product } from './models';
 
@@ -20,10 +20,32 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+function readSavedCart(): CartItem[] {
+  try {
+    const saved: unknown = JSON.parse(window.localStorage.getItem('maahin-cart') ?? '[]');
+    if (!Array.isArray(saved)) return [];
+    return saved.filter((item): item is CartItem =>
+      typeof item === 'object'
+      && item !== null
+      && 'product_id' in item && typeof item.product_id === 'string'
+      && 'name' in item && typeof item.name === 'string'
+      && 'price' in item && typeof item.price === 'number'
+      && 'quantity' in item && typeof item.quantity === 'number'
+      && 'stock' in item && typeof item.stock === 'number'
+    );
+  } catch {
+    return [];
+  }
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
+  const [items, setItems] = useState<CartItem[]>(readSavedCart);
   const [isOpen, setIsOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+
+  useEffect(() => {
+    window.localStorage.setItem('maahin-cart', JSON.stringify(items));
+  }, [items]);
 
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);

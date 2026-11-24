@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {
   LayoutDashboard, Package, Tags, ShoppingCart, Boxes, Users,
   TicketPercent, Truck, Star, Leaf, BarChart3, Settings,
-  LogOut, Sprout, Menu,
+  LogOut, Sprout, Menu, BookOpen,
 } from 'lucide-react';
 import { ADMIN_SECTIONS } from '@/lib/constants';
 
@@ -19,6 +19,7 @@ const ICONS: Record<string, typeof LayoutDashboard> = {
   'Plant Care': Leaf,
   Reports: BarChart3,
   Settings: Settings,
+  Blog: BookOpen,
 };
 
 type Props = {
@@ -72,7 +73,7 @@ export function AdminLayout({ active, onSelect, onSignOut, children }: Props) {
             <div className="flex items-center gap-3">
               <div className="text-right hidden sm:block">
                 <p className="text-sm font-600 text-leaf-900 leading-none">Admin</p>
-                <p className="text-xs text-leaf-500 mt-0.5">abbasmolla456@gmail.com</p>
+                <p className="text-xs text-leaf-500 mt-0.5">Secure administrator access</p>
               </div>
               <div className="w-9 h-9 rounded-full bg-gradient-to-br from-leaf-500 to-leaf-700 flex items-center justify-center text-white text-sm font-700">
                 A
@@ -101,7 +102,7 @@ function SidebarContent({ active, onSelect }: { active: string; onSelect: (s: st
           </div>
           <div>
             <div className="font-display text-base font-700 text-white leading-none">
-              Maahin's Greenloft
+              Maahin Roots Nursery
             </div>
             <div className="text-[10px] text-leaf-400 tracking-[0.15em] uppercase mt-0.5">
               Admin Panel

@@ -1,11 +1,30 @@
+import { useEffect, useState } from 'react';
 import type { Customer } from '@/lib/types';
 import { formatINR } from '@/lib/constants';
+import { api } from '@/lib/api';
 
 type Props = { customers: Customer[] };
+type Subscriber = { id: string; email: string; subscribed_at: string };
 
 export function CustomersSection({ customers }: Props) {
+  const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadSubscribers = () => api<Subscriber[]>('admin/newsletter').then(setSubscribers);
+  useEffect(() => { loadSubscribers().catch((loadError: unknown) => setError(loadError instanceof Error ? loadError.message : 'Could not load newsletter subscribers.')); }, []);
+
+  const removeSubscriber = async (id: string) => {
+    try {
+      await api(`admin/newsletter/${id}`, { method: 'DELETE' });
+      await loadSubscribers();
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : 'Could not remove subscriber.');
+    }
+  };
+
   return (
-    <div className="bg-white rounded-2xl border border-leaf-100 overflow-hidden">
+    <div className="space-y-6">
+      <div className="bg-white rounded-2xl border border-leaf-100 overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -39,6 +58,15 @@ export function CustomersSection({ customers }: Props) {
           </tbody>
         </table>
       </div>
+      </div>
+      <section className="bg-white rounded-2xl border border-leaf-100 overflow-hidden">
+        <div className="p-5 border-b border-leaf-100"><h2 className="font-display font-700 text-leaf-900">Newsletter subscribers</h2><p className="text-xs text-leaf-500 mt-1">Separate opt-in list; these are not customer accounts.</p></div>
+        {error && <p className="p-3 text-sm text-clay-600">{error}</p>}
+        <div className="divide-y divide-leaf-50">
+          {subscribers.map((subscriber) => <div key={subscriber.id} className="flex items-center justify-between gap-3 p-4 text-sm"><span>{subscriber.email}</span><span className="text-leaf-500">{new Date(subscriber.subscribed_at).toLocaleDateString('en-IN')}</span><button onClick={() => void removeSubscriber(subscriber.id)} className="text-clay-600">Remove</button></div>)}
+          {!subscribers.length && <p className="p-5 text-sm text-leaf-500">No newsletter subscribers yet.</p>}
+        </div>
+      </section>
     </div>
   );
 }

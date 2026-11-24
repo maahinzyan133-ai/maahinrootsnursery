@@ -215,6 +215,7 @@ export function OrderHistoryPage({ onBack }: Props) {
               </div>
               <div className="border-t border-leaf-100 pt-3 space-y-1.5">
                 <div className="flex justify-between"><span className="text-leaf-500">Subtotal</span><span className="font-600">{formatINR(selectedOrder.subtotal)}</span></div>
+                {selectedOrder.discount > 0 && <div className="flex justify-between"><span className="text-leaf-500">Coupon discount</span><span className="font-600">−{formatINR(selectedOrder.discount)}</span></div>}
                 <div className="flex justify-between"><span className="text-leaf-500">Shipping</span><span className="font-600">{selectedOrder.shipping === 0 ? 'Free' : formatINR(selectedOrder.shipping)}</span></div>
                 <div className="flex justify-between pt-1.5 border-t border-leaf-100">
                   <span className="font-600 text-leaf-900">Total</span>

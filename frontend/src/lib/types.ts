@@ -38,6 +38,6 @@ export type Coupon = {
   discount_percent: number;
   max_uses: number;
   used: number;
-  expires_at: string;
+  expires_at: string | null;
   active: boolean;
 };

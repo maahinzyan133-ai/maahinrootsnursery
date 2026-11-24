@@ -1,7 +1,8 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Plus, Search, Pencil, Trash2, X, Package } from 'lucide-react';
 import type { Product } from '@/lib/models';
 import { CATEGORIES, formatINR } from '@/lib/constants';
+import { api } from '@/lib/api';
 
 type Props = {
   products: Product[];
@@ -10,11 +11,13 @@ type Props = {
 };
 
 type EditingProduct = Partial<Product> & { sku: string; name: string; category: string; price: number };
+type CategoryRow = { id: string; name: string; parent_id: number | null };
 
 const EMPTY: EditingProduct = {
   sku: '',
   name: '',
   category: CATEGORIES[0],
+  subcategory: '',
   description: '',
   price: 0,
   sale_price: null,
@@ -22,14 +25,26 @@ const EMPTY: EditingProduct = {
   image_url: '',
   is_bestseller: false,
   is_active: true,
+  light_needs: '',
+  water_frequency: '',
+  care_tips: '',
+  difficulty: 'Easy',
 };
 
 export function ProductsSection({ products, onSave, onDelete }: Props) {
+  const [categories, setCategories] = useState<CategoryRow[]>([]);
+  const [categoryError, setCategoryError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All Categories');
   const [editing, setEditing] = useState<EditingProduct | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<Product | null>(null);
+
+  useEffect(() => {
+    api<CategoryRow[]>('categories')
+      .then(setCategories)
+      .catch((error: unknown) => setCategoryError(error instanceof Error ? error.message : 'Could not load categories.'));
+  }, []);
 
   const filtered = useMemo(() => {
     let list = products;
@@ -54,6 +69,7 @@ export function ProductsSection({ products, onSave, onDelete }: Props) {
   return (
     <div className="space-y-5">
       {/* Toolbar */}
+      {categoryError && <p className="rounded-xl bg-clay-50 p-3 text-sm text-clay-700">{categoryError}</p>}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-leaf-400" style={{ width: 18, height: 18 }} />
@@ -71,7 +87,7 @@ export function ProductsSection({ products, onSave, onDelete }: Props) {
           className="px-4 py-2.5 bg-white border border-leaf-200 rounded-xl text-sm font-500 text-leaf-800 focus:outline-none focus:ring-2 focus:ring-leaf-400"
         >
           <option>All Categories</option>
-          {CATEGORIES.map((c) => (
+          {[...new Set([...CATEGORIES, ...categories.filter((category) => category.parent_id === null).map((category) => category.name)])].map((c) => (
             <option key={c}>{c}</option>
           ))}
         </select>
@@ -163,6 +179,7 @@ export function ProductsSection({ products, onSave, onDelete }: Props) {
       {editing && (
         <ProductModal
           product={editing}
+          categories={categories}
           saving={saving}
           onClose={() => setEditing(null)}
           onChange={setEditing}
@@ -207,9 +224,10 @@ export function ProductsSection({ products, onSave, onDelete }: Props) {
 }
 
 function ProductModal({
-  product, saving, onClose, onChange, onSave,
+  product, categories, saving, onClose, onChange, onSave,
 }: {
   product: EditingProduct;
+  categories: CategoryRow[];
   saving: boolean;
   onClose: () => void;
   onChange: (p: EditingProduct) => void;
@@ -217,6 +235,9 @@ function ProductModal({
 }) {
   const isNew = !product.id;
   const set = (field: keyof EditingProduct, value: unknown) => onChange({ ...product, [field]: value });
+  const rootCategories = categories.filter((category) => category.parent_id === null);
+  const subcategories = categories.filter((category) => category.parent_id !== null
+    && categories.some((parent) => parent.name === product.category && String(parent.id) === String(category.parent_id)));
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -240,8 +261,8 @@ function ProductModal({
               <input type="text" value={product.sku} onChange={(e) => set('sku', e.target.value)} className={inputCls} />
             </Field>
             <Field label="Category">
-              <select value={product.category} onChange={(e) => set('category', e.target.value)} className={inputCls}>
-                {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+              <select value={product.category} onChange={(e) => onChange({ ...product, category: e.target.value, subcategory: '' })} className={inputCls}>
+                {[...new Set([...CATEGORIES, ...rootCategories.map((category) => category.name)])].map((category) => <option key={category}>{category}</option>)}
               </select>
             </Field>
             <Field label="Price (₹)">
@@ -260,6 +281,30 @@ function ProductModal({
 
           <Field label="Description" full>
             <textarea value={product.description ?? ''} onChange={(e) => set('description', e.target.value)} rows={3} className={inputCls} />
+          </Field>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Subcategory">
+              <select value={product.subcategory ?? ''} onChange={(e) => set('subcategory', e.target.value)} className={inputCls}>
+                <option value="">None</option>
+                {product.subcategory && !subcategories.some((category) => category.name === product.subcategory) && <option>{product.subcategory}</option>}
+                {subcategories.map((category) => <option key={category.id}>{category.name}</option>)}
+              </select>
+            </Field>
+            <Field label="Difficulty">
+              <select value={product.difficulty ?? 'Easy'} onChange={(e) => set('difficulty', e.target.value)} className={inputCls}>
+                <option>Easy</option><option>Medium</option><option>Hard</option>
+              </select>
+            </Field>
+            <Field label="Sunlight requirements">
+              <input type="text" value={product.light_needs ?? ''} onChange={(e) => set('light_needs', e.target.value)} className={inputCls} />
+            </Field>
+            <Field label="Watering frequency">
+              <input type="text" value={product.water_frequency ?? ''} onChange={(e) => set('water_frequency', e.target.value)} className={inputCls} />
+            </Field>
+          </div>
+          <Field label="Plant-care tips" full>
+            <textarea value={product.care_tips ?? ''} onChange={(e) => set('care_tips', e.target.value)} rows={3} className={inputCls} />
           </Field>
 
           {product.image_url && (

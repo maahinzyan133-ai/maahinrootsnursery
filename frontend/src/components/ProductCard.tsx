@@ -1,6 +1,8 @@
-import { ShoppingBag, Star, Eye } from 'lucide-react';
+import { ShoppingBag, Star, Eye, Heart } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import type { Product } from '@/lib/models';
 import { formatINR, discountPercent } from '@/lib/constants';
+import { getWishlistIds, toggleWishlist, wishlistChangeEvent } from '@/lib/wishlist';
 
 type Props = {
   product: Product;
@@ -15,9 +17,21 @@ const CATEGORY_GRADIENTS: Record<string, string> = {
   'Fruit Plants': 'from-sun-400 to-sun-600',
   'Outdoor Plants': 'from-leaf-500 to-sky-500',
   'Medicinal Plants': 'from-sky-400 to-sky-600',
+  'Air Purifying Plants': 'from-leaf-300 to-sky-400',
+  'Succulents & Cactus': 'from-sun-300 to-coral-400',
+  'Hanging Plants': 'from-leaf-400 to-leaf-500',
+  'Vegetable Plants': 'from-leaf-400 to-sun-400',
+  'Gardening Accessories': 'from-bark-400 to-bark-600',
+  'Soil, Fertilizer & Pots': 'from-bark-400 to-bark-600',
 };
 
 export function ProductCard({ product, onAddToCart, onViewDetails, index = 0 }: Props) {
+  const [isSaved, setIsSaved] = useState(() => getWishlistIds().includes(product.id));
+  useEffect(() => {
+    const update = () => setIsSaved(getWishlistIds().includes(product.id));
+    window.addEventListener(wishlistChangeEvent(), update);
+    return () => window.removeEventListener(wishlistChangeEvent(), update);
+  }, [product.id]);
   const salePrice = product.sale_price ?? product.price;
   const hasDiscount = product.sale_price !== null && product.sale_price < product.price;
   const outOfStock = product.stock === 0;
@@ -61,6 +75,18 @@ export function ProductCard({ product, onAddToCart, onViewDetails, index = 0 }: 
             {product.category.replace(' Plants', '')}
           </span>
         </div>
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            toggleWishlist(product.id);
+            setIsSaved((saved) => !saved);
+          }}
+          aria-label={isSaved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+          className="absolute bottom-2.5 left-2.5 w-10 h-10 rounded-full bg-white/95 text-leaf-700 flex items-center justify-center shadow-md"
+        >
+          <Heart className={`w-5 h-5 ${isSaved ? 'fill-coral-500 text-coral-500' : ''}`} />
+        </button>
 
         {/* View details button */}
         <button

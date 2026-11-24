@@ -3,6 +3,7 @@ export type Product = {
   name: string;
   sku: string;
   category: string;
+  subcategory: string | null;
   description: string | null;
   price: number;
   sale_price: number | null;
@@ -37,6 +38,7 @@ export type OrderRow = {
   pincode: string;
   items: { product_id?: number; name: string; quantity: number; price: number }[];
   subtotal: number;
+  discount: number;
   shipping: number;
   total: number;
   status: string;

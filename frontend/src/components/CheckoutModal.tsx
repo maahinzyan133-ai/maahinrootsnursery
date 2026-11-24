@@ -1,18 +1,28 @@
-import { useState } from 'react';
-import { X, MapPin, Check, Package, CheckCircle2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { X, MapPin, Check, Package, CheckCircle2, TicketPercent } from 'lucide-react';
 import { useCart } from '@/lib/cart';
 import { api } from '@/lib/api';
 import { formatINR } from '@/lib/constants';
+import { useLanguage } from '@/lib/language';
+import { useStoreSettings } from '@/lib/useStoreSettings';
 
 type Step = 'address' | 'confirmed';
+type DeliveryCheck = { available: boolean; shipping_charge: number; free_shipping_threshold: number; city?: string | null; state?: string | null };
 
 export function CheckoutModal() {
   const { items, subtotal, checkoutOpen, closeCheckout, clearCart } = useCart();
+  const { t } = useLanguage();
+  const settings = useStoreSettings();
   const [step, setStep] = useState<Step>('address');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [orderNumber, setOrderNumber] = useState('');
   const [placedTotal, setPlacedTotal] = useState<number | null>(null);
+  const [deliveryInfo, setDeliveryInfo] = useState<DeliveryCheck | null>(null);
+  const [deliveryError, setDeliveryError] = useState<string | null>(null);
+  const [couponCode, setCouponCode] = useState('');
+  const [couponDiscount, setCouponDiscount] = useState(0);
+  const [couponError, setCouponError] = useState<string | null>(null);
 
   const [form, setForm] = useState({
     name: '',
@@ -23,10 +33,35 @@ export function CheckoutModal() {
     pincode: '',
   });
 
+  useEffect(() => {
+    if (!/^\d{6}$/.test(form.pincode)) {
+      setDeliveryInfo(null);
+      setDeliveryError(null);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      api<DeliveryCheck>('delivery/check', { query: { pincode: form.pincode } })
+        .then((result) => {
+          setDeliveryInfo(result);
+          setDeliveryError(result.available ? null : 'Delivery is not available for this PIN code.');
+          if (result.city || result.state) {
+            setForm((current) => ({ ...current, city: result.city ?? current.city, state: result.state ?? current.state }));
+          }
+        })
+        .catch((error: unknown) => {
+          setDeliveryInfo(null);
+          setDeliveryError(error instanceof Error ? error.message : 'Could not verify delivery availability.');
+        });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [form.pincode]);
+
   if (!checkoutOpen) return null;
 
-  const shipping = subtotal >= 499 ? 0 : 49;
-  const total = subtotal + shipping;
+  const shippingCharge = deliveryInfo?.shipping_charge ?? Number(settings.base_shipping_charge);
+  const freeShippingThreshold = deliveryInfo?.free_shipping_threshold ?? Number(settings.free_shipping_threshold);
+  const shipping = subtotal >= freeShippingThreshold ? 0 : shippingCharge;
+  const total = Math.max(0, subtotal - couponDiscount) + shipping;
 
   const set = (field: keyof typeof form, value: string) => setForm({ ...form, [field]: value });
 
@@ -45,6 +80,9 @@ export function CheckoutModal() {
     setSubmitting(true);
     setError(null);
     try {
+      const delivery = await api<DeliveryCheck>('delivery/check', { query: { pincode: form.pincode } });
+      if (!delivery.available) throw new Error('Delivery is not available for this PIN code.');
+      setDeliveryInfo(delivery);
       const { order_number: orderNum, total: orderTotal } = await api<{ order_number: string; total: number }>('orders', {
         method: 'POST',
         body: {
@@ -54,6 +92,7 @@ export function CheckoutModal() {
           city: form.city.trim(),
           state: form.state.trim(),
           pincode: form.pincode.trim(),
+          coupon_code: couponCode.trim() || undefined,
           items: items.map((i) => ({
             product_id: i.product_id,
             quantity: i.quantity,
@@ -79,8 +118,28 @@ export function CheckoutModal() {
       setError(null);
       setOrderNumber('');
       setPlacedTotal(null);
+      setDeliveryInfo(null);
+      setDeliveryError(null);
+      setCouponCode('');
+      setCouponDiscount(0);
+      setCouponError(null);
       setForm({ name: '', phone: '', address: '', city: '', state: '', pincode: '' });
     }, 300);
+  };
+
+  const applyCoupon = async () => {
+    setCouponError(null);
+    try {
+      const result = await api<{ code: string; discount: number }>('coupons/validate', {
+        method: 'POST',
+        body: { code: couponCode.trim(), subtotal },
+      });
+      setCouponCode(result.code);
+      setCouponDiscount(result.discount);
+    } catch (error) {
+      setCouponDiscount(0);
+      setCouponError(error instanceof Error ? error.message : 'Could not validate this coupon.');
+    }
   };
 
   return (
@@ -91,7 +150,7 @@ export function CheckoutModal() {
         <div className="sticky top-0 z-10 flex items-center justify-between p-5 border-b border-leaf-100 bg-white">
           <div className="flex items-center gap-3">
             <div>
-              <h2 className="font-display text-lg font-700 text-leaf-900">Checkout</h2>
+              <h2 className="font-display text-lg font-700 text-leaf-900">{t('checkout')}</h2>
               <div className="flex items-center gap-2 mt-1">
                 <StepDot active={step === 'address'} done={step !== 'address'} label="Address" />
                 <div className={`w-6 h-0.5 ${step === 'confirmed' ? 'bg-leaf-500' : 'bg-leaf-200'}`} />
@@ -114,18 +173,35 @@ export function CheckoutModal() {
               </h3>
               {error && <p className="text-sm text-coral-600 bg-coral-50 rounded-lg p-3 mb-4">{error}</p>}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Input label="Contact Name" value={form.name} onChange={(v) => set('name', v)} placeholder="Rahul Kumar" />
-                <Input label="Phone" value={form.phone} onChange={(v) => set('phone', v)} placeholder="9876543210" type="tel" />
-                <Input label="Pincode" value={form.pincode} onChange={(v) => set('pincode', v)} placeholder="700024" />
+                <Input label={t('contactName')} value={form.name} onChange={(v) => set('name', v)} placeholder="Rahul Kumar" />
+                <Input label={t('mobile')} value={form.phone} onChange={(v) => set('phone', v)} placeholder="9876543210" type="tel" />
+                <Input label={t('pincode')} value={form.pincode} onChange={(v) => set('pincode', v)} placeholder="700024" />
                 <div className="sm:col-span-2">
-                  <Input label="Delivery Address" value={form.address} onChange={(v) => set('address', v)} placeholder="House, road, locality" />
+                  <Input label={t('address')} value={form.address} onChange={(v) => set('address', v)} placeholder="House, road, locality" />
                 </div>
-                <Input label="City" value={form.city} onChange={(v) => set('city', v)} placeholder="Hudarait" />
-                <Input label="State" value={form.state} onChange={(v) => set('state', v)} placeholder="West Bengal" />
+                <Input label={t('city')} value={form.city} onChange={(v) => set('city', v)} placeholder="City" />
+                <Input label={t('state')} value={form.state} onChange={(v) => set('state', v)} placeholder="State" />
               </div>
+              {deliveryError && <p className="text-sm text-coral-600 mt-3">{deliveryError}</p>}
+              {deliveryInfo?.available && <p className="text-sm text-leaf-600 mt-3">Delivery is available for this PIN code.</p>}
+
+              <div className="flex gap-2 mt-4">
+                <input
+                  value={couponCode}
+                  onChange={(event) => { setCouponCode(event.target.value); setCouponDiscount(0); }}
+                  placeholder="Coupon code (optional)"
+                  className="min-w-0 flex-1 px-3.5 py-2.5 border border-leaf-200 rounded-xl text-sm"
+                  aria-label="Coupon code"
+                />
+                <button onClick={applyCoupon} type="button" className="px-4 py-2.5 border border-leaf-300 rounded-xl text-sm font-600 text-leaf-700">
+                  <TicketPercent className="inline w-4 h-4 mr-1" /> Apply
+                </button>
+              </div>
+              {couponDiscount > 0 && <p className="text-sm text-leaf-600 mt-2">Coupon applied: save {formatINR(couponDiscount)}.</p>}
+              {couponError && <p className="text-sm text-coral-600 mt-2">{couponError}</p>}
 
               {/* Order summary */}
-              <OrderSummary items={items} subtotal={subtotal} shipping={shipping} total={total} />
+              <OrderSummary items={items} subtotal={subtotal} discount={couponDiscount} shipping={shipping} total={total} />
 
               <button
                 onClick={handlePlaceOrder}
@@ -135,7 +211,7 @@ export function CheckoutModal() {
                 {submitting ? 'Placing Order…' : (
                   <>
                     <Check className="w-5 h-5" />
-                    Place Order — {formatINR(total)}
+                    {t('placeOrder')} — {formatINR(total)}
                   </>
                 )}
               </button>
@@ -210,7 +286,7 @@ function Input({ label, value, onChange, placeholder, type = 'text' }: { label: 
   );
 }
 
-function OrderSummary({ items, subtotal, shipping, total }: { items: { name: string; quantity: number; image_url: string | null }[]; subtotal: number; shipping: number; total: number }) {
+function OrderSummary({ items, subtotal, discount, shipping, total }: { items: { name: string; quantity: number; image_url: string | null }[]; subtotal: number; discount: number; shipping: number; total: number }) {
   return (
     <div className="mt-5 p-4 bg-leaf-50/50 rounded-xl border border-leaf-100">
       <h4 className="text-xs font-600 text-leaf-700 uppercase tracking-wide mb-3">Order Summary</h4>
@@ -228,6 +304,7 @@ function OrderSummary({ items, subtotal, shipping, total }: { items: { name: str
           <span className="text-leaf-600">Subtotal</span>
           <span className="font-600 text-leaf-900">{formatINR(subtotal)}</span>
         </div>
+        {discount > 0 && <div className="flex justify-between text-sm"><span className="text-leaf-600">Discount</span><span className="font-600 text-leaf-900">−{formatINR(discount)}</span></div>}
         <div className="flex justify-between text-sm">
           <span className="text-leaf-600">Shipping</span>
           <span className="font-600 text-leaf-900">{shipping === 0 ? 'Free' : formatINR(shipping)}</span>

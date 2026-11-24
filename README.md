@@ -1,12 +1,14 @@
-# Maahin's Greenloft
+# Maahin Roots Nursery
 
 The project is organized as separate frontend and backend workspaces:
 
 - `frontend/` — React, TypeScript, and Vite application.
 - `backend/` — Express.js API, MySQL schema, and server-side session authentication.
 
-The frontend talks to the Express API; MySQL credentials and the admin password
-hash stay on the backend.
+The storefront supports guest checkout and order tracking without customer
+accounts or payment processing. The admin dashboard uses server-side
+authentication. MySQL credentials and the admin password hash stay on the
+backend.
 
 ## Development
 

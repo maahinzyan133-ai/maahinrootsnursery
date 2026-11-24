@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /orders
+Disallow: /wishlist
 
-Sitemap: https://maahingreenloft.in/sitemap.xml
+Sitemap: https://maahinrootsnursery.in/sitemap.xml

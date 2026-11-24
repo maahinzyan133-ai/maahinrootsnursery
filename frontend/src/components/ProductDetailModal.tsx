@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
-import { X, ShoppingBag, Star, Truck, Sun, Droplets, ShieldCheck, Sun as SunIcon, Wind, Sprout, MessageSquare, Send } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { X, ShoppingBag, Star, Truck, Sun, Droplets, ShieldCheck, Sun as SunIcon, Wind, Sprout, MessageSquare, Send, MessageCircle } from 'lucide-react';
 import { api } from '@/lib/api';
 import type { Product, Review } from '@/lib/models';
 import { formatINR, discountPercent } from '@/lib/constants';
+import { SEO } from '@/components/SEO';
+import { useStoreSettings, whatsappHref } from '@/lib/useStoreSettings';
 
 type Props = {
   product: Product | null;
@@ -17,6 +19,7 @@ const DIFFICULTY_COLORS: Record<string, string> = {
 };
 
 export function ProductDetailModal({ product, onClose, onAddToCart }: Props) {
+  const settings = useStoreSettings();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loadingReviews, setLoadingReviews] = useState(false);
   const [showReviewForm, setShowReviewForm] = useState(false);
@@ -25,25 +28,43 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: Props) {
   const [reviewComment, setReviewComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitNotice, setSubmitNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (!product) return;
     setLoadingReviews(true);
     setShowReviewForm(false);
     setSubmitError(null);
+    setSubmitNotice(null);
     api<Review[]>('reviews', { query: { product_id: product.id } })
       .then(setReviews)
       .catch((error: unknown) => setSubmitError(error instanceof Error ? error.message : 'Could not load reviews.'))
       .finally(() => setLoadingReviews(false));
   }, [product]);
 
-  if (!product) return null;
-
-  const salePrice = product.sale_price ?? product.price;
-  const hasDiscount = product.sale_price !== null && product.sale_price < product.price;
-  const outOfStock = product.stock === 0;
-
+  const salePrice = product?.sale_price ?? product?.price ?? 0;
+  const hasDiscount = Boolean(product && product.sale_price !== null && product.sale_price < product.price);
+  const outOfStock = product?.stock === 0;
   const avgRating = reviews.length > 0 ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
+  const productSchema = useMemo(() => product ? ({
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: product.name,
+      description: product.description ?? `${product.name} from Maahin Roots Nursery`,
+      image: product.image_url ? [product.image_url] : undefined,
+      sku: product.sku,
+      category: product.category,
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: 'INR',
+        price: salePrice,
+        availability: outOfStock ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+        url: window.location.href,
+      },
+      aggregateRating: reviews.length ? { '@type': 'AggregateRating', ratingValue: avgRating, reviewCount: reviews.length } : undefined,
+    }) : undefined, [product, salePrice, outOfStock, reviews.length, avgRating]);
+
+  if (!product) return null;
 
   const submitReview = async () => {
     if (!product) return;
@@ -53,8 +74,9 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: Props) {
     }
     setSubmitting(true);
     setSubmitError(null);
+    setSubmitNotice(null);
     try {
-      const data = await api<Review>('review-create', {
+      await api<Review>('reviews', {
         method: 'POST',
         body: {
         product_id: product.id,
@@ -63,11 +85,11 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: Props) {
         comment: reviewComment.trim(),
         },
       });
-      setReviews((prev) => [data, ...prev]);
       setReviewName('');
       setReviewComment('');
       setReviewRating(5);
       setShowReviewForm(false);
+      setSubmitNotice('Thank you. Your review will appear after admin approval.');
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Could not submit review. Please try again.');
     } finally {
@@ -77,6 +99,7 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <SEO title={`${product.name} | Maahin Roots Nursery`} description={product.description ?? `Shop ${product.name} at Maahin Roots Nursery.`} structuredData={productSchema} />
       <div className="absolute inset-0 bg-leaf-950/60 backdrop-blur-sm animate-fade-in" onClick={onClose} />
       <div className="relative bg-white rounded-t-3xl sm:rounded-3xl max-w-4xl w-full max-h-[92vh] sm:max-h-[88vh] overflow-y-auto scrollbar-hide animate-scale-in shadow-2xl">
         <button
@@ -168,6 +191,14 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: Props) {
               <ShoppingBag className="w-5 h-5" />
               {outOfStock ? 'Out of Stock' : 'Add to Cart'}
             </button>
+            <a
+              href={whatsappHref(settings.whatsapp_number, `Hello Maahin Roots Nursery, I would like to order ${product.name}.`)}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 w-full py-3 rounded-xl border border-leaf-200 text-leaf-700 font-600 flex items-center justify-center gap-2"
+            >
+              <MessageCircle className="w-4 h-4" /> Order on WhatsApp
+            </a>
 
             <div className="flex items-center justify-center gap-4 mt-3 text-xs text-leaf-500">
               <span className="flex items-center gap-1.5">
@@ -248,6 +279,7 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: Props) {
               </button>
             </div>
           )}
+          {submitNotice && <p className="mb-5 rounded-xl bg-leaf-50 p-3 text-sm text-leaf-700">{submitNotice}</p>}
 
           {/* Reviews list */}
           {loadingReviews ? (

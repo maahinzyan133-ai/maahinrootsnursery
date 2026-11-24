@@ -8,14 +8,19 @@ import { HomePage } from '@/pages/HomePage';
 import { ShopPage } from '@/pages/ShopPage';
 import { AdminPage } from '@/pages/AdminPage';
 import { OrderHistoryPage } from '@/pages/OrderHistoryPage';
+import { WishlistPage } from '@/pages/WishlistPage';
+import { ContentPage } from '@/pages/ContentPage';
 
-type Page = 'home' | 'shop' | 'admin' | 'orders';
+type Page = 'home' | 'shop' | 'admin' | 'orders' | 'wishlist' | 'content';
 
 function App() {
   const getPage = (): Page => {
     if (window.location.pathname === '/admin') return 'admin';
     if (window.location.pathname === '/orders') return 'orders';
+    if (window.location.pathname === '/wishlist') return 'wishlist';
     if (window.location.pathname === '/shop') return 'shop';
+    if (['/about', '/contact', '/blog', '/plant-care', '/privacy', '/terms', '/shipping', '/returns'].includes(window.location.pathname)
+      || window.location.pathname.startsWith('/blog/')) return 'content';
     return 'home';
   };
   const [page, setPage] = useState<Page>(getPage);
@@ -33,10 +38,45 @@ function App() {
     window.scrollTo(0, 0);
   };
 
+  const navigateToShop = (category?: string) => {
+    setPage('shop');
+    const path = category ? `/shop?category=${encodeURIComponent(category)}` : '/shop';
+    if (window.location.pathname + window.location.search !== path) window.history.pushState({}, '', path);
+    window.scrollTo(0, 0);
+  };
+
   if (page === 'orders') {
     return (
       <CartProvider>
         <OrderHistoryPage onBack={() => navigate('home')} />
+        <CheckoutModal />
+      </CartProvider>
+    );
+  }
+
+  if (page === 'wishlist') {
+    return (
+      <CartProvider>
+        <div className="min-h-screen flex flex-col">
+          <Header onNavigate={() => navigate('shop')} onHome={() => navigate('home')} onOrders={() => navigate('orders')} onWishlist={() => navigate('wishlist')} />
+        <WishlistPage onBack={() => navigate('shop')} />
+          <Footer />
+        </div>
+        <CartDrawer />
+        <CheckoutModal />
+      </CartProvider>
+    );
+  }
+
+  if (page === 'content') {
+    return (
+      <CartProvider>
+        <div className="min-h-screen flex flex-col">
+          <Header onNavigate={() => navigate('shop')} onHome={() => navigate('home')} onOrders={() => navigate('orders')} onWishlist={() => navigate('wishlist')} />
+          <ContentPage path={window.location.pathname} onBack={() => navigate('home')} />
+          <Footer />
+        </div>
+        <CartDrawer />
         <CheckoutModal />
       </CartProvider>
     );
@@ -58,12 +98,13 @@ function App() {
           onNavigate={() => navigate('shop')}
           onHome={() => navigate('home')}
           onOrders={() => navigate('orders')}
+          onWishlist={() => navigate('wishlist')}
         />
         <main className="flex-grow">
           {page === 'home' ? (
             <HomePage
-              onShopNow={() => navigate('shop')}
-              onViewAll={() => navigate('shop')}
+              onShopNow={navigateToShop}
+              onViewAll={() => navigateToShop()}
               onOrderHistory={() => navigate('orders')}
             />
           ) : (

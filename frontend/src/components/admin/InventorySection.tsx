@@ -1,11 +1,41 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Boxes, AlertTriangle, PackageX, TrendingUp } from 'lucide-react';
 import type { Product } from '@/lib/models';
 import { CATEGORIES, formatINR } from '@/lib/constants';
+import { api } from '@/lib/api';
 
-type Props = { products: Product[] };
+type Movement = { id: string; product_name: string; quantity_change: number; reason: string; created_at: string };
+type Props = { products: Product[]; onAdjust: (id: string, change: number, reason: string) => Promise<boolean> };
 
-export function InventorySection({ products }: Props) {
+export function InventorySection({ products, onAdjust }: Props) {
+  const [movements, setMovements] = useState<Movement[]>([]);
+  const [productId, setProductId] = useState('');
+  const [quantityChange, setQuantityChange] = useState(1);
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    api<Movement[]>('admin/inventory/movements')
+      .then(setMovements)
+      .catch((loadError: unknown) => setError(loadError instanceof Error ? loadError.message : 'Could not load stock history.'));
+  }, [products]);
+
+  const submitAdjustment = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!productId || !reason.trim() || quantityChange === 0) return;
+    setSaving(true);
+    setError(null);
+    const saved = await onAdjust(productId, quantityChange, reason.trim());
+    setSaving(false);
+    if (saved) {
+      setReason('');
+      setQuantityChange(1);
+      api<Movement[]>('admin/inventory/movements').then(setMovements).catch((loadError: unknown) => {
+        setError(loadError instanceof Error ? loadError.message : 'Stock was adjusted, but movement history could not be refreshed.');
+      });
+    }
+  };
   const totalUnits = products.reduce((s, p) => s + p.stock, 0);
   const lowStock = products.filter((p) => p.stock > 0 && p.stock <= 10);
   const outOfStock = products.filter((p) => p.stock === 0);
@@ -21,6 +51,16 @@ export function InventorySection({ products }: Props) {
 
   return (
     <div className="space-y-6">
+      <form onSubmit={submitAdjustment} className="grid gap-3 rounded-2xl border border-leaf-100 bg-white p-5 sm:grid-cols-4">
+        <select required value={productId} onChange={(event) => setProductId(event.target.value)} className="rounded-xl border border-leaf-200 px-3 py-2.5 text-sm">
+          <option value="">Select product</option>
+          {products.map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}
+        </select>
+        <input required type="number" value={quantityChange} onChange={(event) => setQuantityChange(Number(event.target.value))} aria-label="Stock change (negative for stock out)" className="rounded-xl border border-leaf-200 px-3 py-2.5 text-sm" />
+        <input required value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Reason for stock in/out" className="rounded-xl border border-leaf-200 px-3 py-2.5 text-sm" />
+        <button disabled={saving} className="rounded-xl bg-leaf-600 px-4 py-2.5 text-sm font-600 text-white disabled:opacity-50">{saving ? 'Saving…' : 'Adjust Stock'}</button>
+        {error && <p className="text-sm text-clay-600 sm:col-span-4">{error}</p>}
+      </form>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <MiniStat icon={Boxes} label="Total Units" value={String(totalUnits)} tint="bg-leaf-100 text-leaf-700" />
         <MiniStat icon={TrendingUp} label="Stock Value" value={formatINR(stockValue)} tint="bg-blue-100 text-blue-700" />
@@ -31,6 +71,14 @@ export function InventorySection({ products }: Props) {
       <div className="bg-white rounded-2xl border border-leaf-100 overflow-hidden">
         <div className="p-5 border-b border-leaf-100">
           <h3 className="font-display text-base font-700 text-leaf-900">Stock by Category</h3>
+        </div>
+
+        <div className="overflow-x-auto rounded-2xl border border-leaf-100 bg-white">
+          <div className="p-5 border-b border-leaf-100"><h3 className="font-display text-base font-700 text-leaf-900">Recent Stock Movements</h3></div>
+          <table className="w-full text-sm"><thead><tr className="bg-leaf-50 text-left"><th className="p-3">Product</th><th className="p-3">Change</th><th className="p-3">Reason</th><th className="p-3">Date</th></tr></thead><tbody>
+            {movements.map((movement) => <tr key={movement.id} className="border-t border-leaf-50"><td className="p-3">{movement.product_name}</td><td className={`p-3 font-700 ${movement.quantity_change > 0 ? 'text-leaf-700' : 'text-clay-600'}`}>{movement.quantity_change > 0 ? '+' : ''}{movement.quantity_change}</td><td className="p-3">{movement.reason}</td><td className="p-3">{new Date(movement.created_at).toLocaleDateString('en-IN')}</td></tr>)}
+            {!movements.length && <tr><td className="p-4 text-leaf-500" colSpan={4}>No stock adjustments recorded yet.</td></tr>}
+          </tbody></table>
         </div>
         <div className="divide-y divide-leaf-50">
           {byCategory.map((c) => {

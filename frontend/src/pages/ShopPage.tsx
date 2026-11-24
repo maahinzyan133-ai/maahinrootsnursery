@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { Search, ChevronLeft, ChevronRight, Sprout, Truck, ShieldCheck, Leaf, SlidersHorizontal } from 'lucide-react';
 import { api } from '@/lib/api';
 import type { Product } from '@/lib/models';
-import { SHOP_FILTERS } from '@/lib/constants';
+import { CATEGORIES } from '@/lib/constants';
 import { useCart } from '@/lib/cart';
 import { ProductCard } from '@/components/ProductCard';
 import { ProductDetailModal } from '@/components/ProductDetailModal';
 import { SEO } from '@/components/SEO';
+import { useStoreSettings } from '@/lib/useStoreSettings';
 
 const PER_PAGE = 12;
 const SORT_OPTIONS = [
@@ -17,27 +18,6 @@ const SORT_OPTIONS = [
 ] as const;
 
 type SortId = (typeof SORT_OPTIONS)[number]['id'];
-
-const FILTER_TO_CATEGORY: Record<string, string | null> = {
-  'All Plants': null,
-  'Indoor Plants': 'Indoor Plants',
-  'Flowering Plants': 'Flowering Plants',
-  'Fruit Plants': 'Fruit Plants',
-  'Outdoor Plants': 'Outdoor Plants',
-  'Medicinal Plants': 'Medicinal Plants',
-  'Air-Purifying Plants': 'Indoor Plants',
-  'Succulents & Cactus': null,
-  'Vegetable Plants': null,
-  'Herb Plants': 'Medicinal Plants',
-  'Ornamental Plants': null,
-  'Climbing Plants': null,
-  'Bonsai Plants': null,
-  'Seeds & Bulbs': null,
-  'Plant Pots & Planters': null,
-  'Gardening Tools': null,
-  'Soil & Fertilizers': null,
-  'Plant Care Accessories': null,
-};
 
 const FILTER_COLORS: Record<string, string> = {
   'All Plants': 'from-leaf-500 to-leaf-600',
@@ -62,15 +42,32 @@ const FILTER_COLORS: Record<string, string> = {
 
 export function ShopPage() {
   const { addToCart } = useCart();
+  const settings = useStoreSettings();
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<string[]>(['All Plants', ...CATEGORIES]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
-  const [activeFilter, setActiveFilter] = useState<string>('All Plants');
+  const [activeFilter, setActiveFilter] = useState<string>(() => {
+    const requested = new URLSearchParams(window.location.search).get('category');
+    return requested || 'All Plants';
+  });
   const [sort, setSort] = useState<SortId>('newest');
   const [page, setPage] = useState(1);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [showAllFilters, setShowAllFilters] = useState(false);
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [inStockOnly, setInStockOnly] = useState(false);
+
+  useEffect(() => {
+    api<{ name: string; parent_id: number | null }[]>('categories')
+      .then((rows) => setCategories((current) => [
+        'All Plants',
+        ...new Set([...CATEGORIES, ...rows.map((row) => row.name), ...current.slice(1)]),
+      ]))
+      .catch((loadError: unknown) => console.error('Could not load plant categories:', loadError));
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -86,6 +83,9 @@ export function ShopPage() {
       }
       if (cancelled) return;
       setProducts(data);
+      setCategories((current) => [
+        ...new Set(['All Plants', ...current.slice(1), ...data.map((product) => product.subcategory).filter((value): value is string => Boolean(value))]),
+      ]);
       setLoading(false);
     }
     load();
@@ -94,8 +94,12 @@ export function ShopPage() {
 
   const filtered = useMemo(() => {
     let list = [...products];
-    const category = FILTER_TO_CATEGORY[activeFilter];
-    if (category) list = list.filter((p) => p.category === category);
+    if (activeFilter !== 'All Plants') {
+      list = list.filter((product) => product.category === activeFilter || product.subcategory === activeFilter);
+    }
+    if (minPrice) list = list.filter((p) => (p.sale_price ?? p.price) >= Number(minPrice));
+    if (maxPrice) list = list.filter((p) => (p.sale_price ?? p.price) <= Number(maxPrice));
+    if (inStockOnly) list = list.filter((p) => p.stock > 0);
     if (search.trim()) {
       const q = search.toLowerCase();
       list = list.filter((p) => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q));
@@ -115,30 +119,30 @@ export function ShopPage() {
         list.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     }
     return list;
-  }, [products, activeFilter, search, sort]);
+  }, [products, activeFilter, search, sort, minPrice, maxPrice, inStockOnly]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const currentPage = Math.min(page, totalPages);
   const pageItems = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
 
-  const filterCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const f of SHOP_FILTERS) {
-      const cat = FILTER_TO_CATEGORY[f];
-      counts[f] = cat ? products.filter((p) => p.category === cat).length : products.length;
-    }
-    return counts;
-  }, [products]);
+  const filterCounts = useMemo(() => Object.fromEntries(
+    categories.map((category) => [
+      category,
+      category === 'All Plants'
+        ? products.length
+        : products.filter((product) => product.category === category || product.subcategory === category).length,
+    ]),
+  ), [categories, products]);
 
   const handleFilterChange = (f: string) => { setActiveFilter(f); setPage(1); };
-  const visibleFilters = showAllFilters ? SHOP_FILTERS : SHOP_FILTERS.slice(0, 8);
+  const visibleFilters = showAllFilters ? categories : categories.slice(0, 8);
 
   return (
     <div className="min-h-screen">
       <SEO
-        title="Shop Plants by Unit | Maahin's Greenloft"
-        description="Shop indoor, flowering, fruit, outdoor and medicinal plants by the unit from Maahin's Greenloft."
-        keywords="buy plants online, plant nursery, indoor plants, flowering plants, fruit plants, Maahin's Greenloft"
+        title="Shop Plants | Maahin Roots Nursery"
+        description="Shop indoor, flowering, fruit, outdoor and medicinal plants from Maahin Roots Nursery."
+        keywords="buy plants online, plant nursery, indoor plants, flowering plants, fruit plants, Maahin Roots Nursery"
       />
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-br from-leaf-500 via-leaf-600 to-leaf-700 text-white">
@@ -157,7 +161,7 @@ export function ShopPage() {
               All Plants
             </h1>
             <p className="text-base lg:text-lg text-leaf-50/90 leading-relaxed max-w-xl mx-auto">
-              Choose healthy plants by the unit and order online from Maahin's Greenloft.
+              Choose healthy plants and gardening essentials from Maahin Roots Nursery.
             </p>
           </div>
 
@@ -176,7 +180,7 @@ export function ShopPage() {
           {/* Trust badges */}
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-6 text-sm text-leaf-50/90">
             <span className="flex items-center gap-1.5">
-              <Truck className="w-4 h-4" /> Free delivery over ₹499
+              <Truck className="w-4 h-4" /> Free delivery over ₹{settings.free_shipping_threshold}
             </span>
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4" /> 7-day plant guarantee
@@ -226,7 +230,7 @@ export function ShopPage() {
                 onClick={() => setShowAllFilters(!showAllFilters)}
                 className="flex-shrink-0 px-3 py-2 text-sm font-600 text-sky-600 hover:bg-sky-50 rounded-full whitespace-nowrap"
               >
-                {showAllFilters ? 'Less' : `+${SHOP_FILTERS.length - 8} more`}
+                {showAllFilters ? 'Less' : `+${Math.max(0, categories.length - 8)} more`}
               </button>
             </div>
           </div>
@@ -254,6 +258,18 @@ export function ShopPage() {
               ))}
             </select>
           </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 mb-6 rounded-xl border border-leaf-100 bg-white p-3">
+          <label className="flex items-center gap-2 text-sm text-leaf-700">
+            Min ₹ <input type="number" min={0} value={minPrice} onChange={(event) => { setMinPrice(event.target.value); setPage(1); }} className="w-24 rounded-lg border border-leaf-200 px-2 py-1.5" />
+          </label>
+          <label className="flex items-center gap-2 text-sm text-leaf-700">
+            Max ₹ <input type="number" min={0} value={maxPrice} onChange={(event) => { setMaxPrice(event.target.value); setPage(1); }} className="w-24 rounded-lg border border-leaf-200 px-2 py-1.5" />
+          </label>
+          <label className="flex items-center gap-2 text-sm text-leaf-700">
+            <input type="checkbox" checked={inStockOnly} onChange={(event) => { setInStockOnly(event.target.checked); setPage(1); }} className="accent-leaf-600" />
+            In stock only
+          </label>
         </div>
 
         {/* Grid — full width */}

@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { api } from './api';
 import type { Product, OrderRow } from './models';
-import type { Order, Customer, Coupon } from './types';
+import type { Order, Customer } from './types';
 
 export function useAdminData(enabled: boolean) {
   const [products, setProducts] = useState<Product[]>([]);
@@ -57,6 +57,20 @@ export function useAdminData(enabled: boolean) {
     [loadProducts]
   );
 
+  const adjustStock = useCallback(async (id: string, quantityChange: number, reason: string): Promise<boolean> => {
+    try {
+      await api<{ updated: boolean }>(`admin/inventory/${encodeURIComponent(id)}/adjust`, {
+        method: 'POST',
+        body: { quantity_change: quantityChange, reason },
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to adjust inventory.');
+      return false;
+    }
+    await loadProducts();
+    return true;
+  }, [loadProducts]);
+
   const loadOrders = useCallback(async () => {
     try {
       const [rows, customerRows] = await Promise.all([
@@ -101,8 +115,6 @@ export function useAdminData(enabled: boolean) {
     }
   }, [loadOrders]);
 
-  const coupons: Coupon[] = useMemo_coupons();
-
   return {
     products,
     loading,
@@ -110,18 +122,10 @@ export function useAdminData(enabled: boolean) {
     loadProducts,
     saveProduct,
     deleteProduct,
+    adjustStock,
     updateOrderStatus,
     loadOrders,
     orders,
     customers,
-    coupons,
   };
-}
-
-function useMemo_coupons(): Coupon[] {
-  return [
-    { id: 'c1', code: 'GREEN10', discount_percent: 10, max_uses: 100, used: 34, expires_at: '2026-12-31', active: true },
-    { id: 'c2', code: 'WELCOME15', discount_percent: 15, max_uses: 50, used: 12, expires_at: '2026-11-30', active: true },
-    { id: 'c3', code: 'MONSOON20', discount_percent: 20, max_uses: 200, used: 156, expires_at: '2026-10-31', active: false },
-  ];
 }

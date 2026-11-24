@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   Sprout, ArrowRight, Truck, ShieldCheck, Leaf, Sun, Droplets, Wind,
-  Star, Heart, ShoppingBag, Quote, TreePine, Flower2, Apple, Pill,
+  Star, Heart, ShoppingBag, Quote, TreePine, Flower2, Apple,
   Building2, PackageCheck, MapPin, TrendingUp, ChevronLeft, ChevronRight,
 } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -10,38 +10,67 @@ import { useCart } from '@/lib/cart';
 import { formatINR } from '@/lib/constants';
 import { ProductDetailModal } from '@/components/ProductDetailModal';
 import { SEO } from '@/components/SEO';
+import { useLanguage } from '@/lib/language';
+import { useStoreSettings, whatsappHref } from '@/lib/useStoreSettings';
 
 type Props = {
-  onShopNow: () => void;
+  onShopNow: (category?: string) => void;
   onViewAll: () => void;
   onOrderHistory: () => void;
 };
 
 const CATEGORIES = [
   { name: 'Indoor Plants', icon: Leaf, gradient: 'from-leaf-400 to-leaf-600', desc: 'Buy by the unit' },
+  { name: 'Air Purifying Plants', icon: Wind, gradient: 'from-leaf-300 to-sky-400', desc: 'Breathe easier' },
+  { name: 'Succulents & Cactus', icon: Sprout, gradient: 'from-sun-300 to-coral-400', desc: 'Easy-care plants' },
   { name: 'Flowering Plants', icon: Flower2, gradient: 'from-coral-400 to-coral-600', desc: 'Blooms in bulk' },
   { name: 'Fruit Plants', icon: Apple, gradient: 'from-sun-400 to-sun-600', desc: 'Healthy saplings' },
+  { name: 'Vegetable Plants', icon: Sprout, gradient: 'from-leaf-400 to-sun-400', desc: 'Grow your own' },
   { name: 'Outdoor Plants', icon: TreePine, gradient: 'from-leaf-500 to-sky-500', desc: 'Landscape supply' },
-  { name: 'Medicinal Plants', icon: Pill, gradient: 'from-sky-400 to-sky-600', desc: 'Wellness plants' },
+  { name: 'Hanging Plants', icon: Leaf, gradient: 'from-leaf-400 to-leaf-500', desc: 'Green vertical spaces' },
+  { name: 'Gardening Accessories', icon: PackageCheck, gradient: 'from-bark-400 to-bark-600', desc: 'Tools for every garden' },
+  { name: 'Soil, Fertilizer & Pots', icon: PackageCheck, gradient: 'from-bark-400 to-bark-600', desc: 'Growing essentials' },
 ];
 
-const TESTIMONIALS = [
-  { name: 'Sourav Dutta', city: 'Kolkata', text: 'Maahin\'s Greenloft delivers healthy plants and helpful care guidance. Ordering by the unit is simple, with reliable support across West Bengal.', rating: 5 },
-  { name: 'Ritika Banerjee', city: 'Howrah', text: 'Maahin\'s Greenloft helped us refresh our garden with lawn care and landscape guidance. The team is responsive and easy to contact on WhatsApp.', rating: 5 },
-  { name: 'Anirban Ghosh', city: 'Bengaluru', text: 'The fruit saplings arrived healthy and well-packed. Maahin\'s Greenloft is a dependable nursery for plants and garden maintenance.', rating: 5 },
-];
+type HomeReview = { id: string; author_name: string; rating: number; comment: string; product_name: string };
+type BlogCard = { id: string; title: string; slug: string; excerpt: string | null; image_url: string | null };
 
 export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
   const { addToCart } = useCart();
+  const { t } = useLanguage();
+  const settings = useStoreSettings();
   const [bestsellers, setBestsellers] = useState<Product[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [carouselIndex, setCarouselIndex] = useState(0);
+  const [reviews, setReviews] = useState<HomeReview[]>([]);
+  const [blogPosts, setBlogPosts] = useState<BlogCard[]>([]);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterMessage, setNewsletterMessage] = useState('');
 
   useEffect(() => {
-    api<Product[]>('products')
+    api<Product[]>('products', { query: { featured: '1' } })
+      .then((products) => products.length ? products : api<Product[]>('products'))
       .then((products) => setBestsellers(products.slice(0, 8)))
       .catch((error: unknown) => console.error('Could not load featured plants:', error));
+    api<HomeReview[]>('reviews', { query: { featured: '1' } })
+      .then(setReviews)
+      .catch((error: unknown) => console.error('Could not load customer reviews:', error));
+    api<BlogCard[]>('blogs')
+      .then((posts) => setBlogPosts(posts.slice(0, 3)))
+      .catch((error: unknown) => console.error('Could not load plant-care articles:', error));
   }, []);
+
+  const subscribe = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setNewsletterMessage('');
+    try {
+      await api<{ subscribed: boolean }>('newsletter', { method: 'POST', body: { email: newsletterEmail.trim() } });
+      setNewsletterEmail('');
+      setNewsletterMessage('Thanks for subscribing to plant-care updates.');
+    } catch (error) {
+      setNewsletterMessage(error instanceof Error ? error.message : 'Could not subscribe. Please try again.');
+    }
+  };
 
   useEffect(() => {
     if (bestsellers.length < 2) return;
@@ -58,9 +87,9 @@ export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
   return (
     <div className="min-h-screen">
       <SEO
-        title="Maahin's Greenloft | Plants, Lawn Care & Landscape Services"
-        description="Maahin's Greenloft sells indoor, flowering, fruit, outdoor and medicinal plants by the unit and provides lawn care, garden maintenance and landscape services."
-        keywords="plant nursery, buy plants online, grass maintenance, lawn care, landscape service, garden maintenance, Maahin's Greenloft"
+        title="Maahin Roots Nursery | Bring Nature Into Your Home"
+        description="Shop indoor, outdoor, flowering, fruit and air-purifying plants, plus gardening essentials at Maahin Roots Nursery."
+        keywords="Maahin Roots Nursery, buy plants online India, indoor plants, outdoor plants, gardening essentials"
       />
 
       {/* Hero Section */}
@@ -78,23 +107,23 @@ export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
             <div className="text-center lg:text-left">
               <span className="inline-flex items-center gap-2 px-4 py-2 bg-white/15 backdrop-blur text-white rounded-full text-xs font-600 mb-6 border border-white/20">
                 <MapPin className="w-4 h-4" />
-                Plants, Lawn Care & Landscape Services — Hudarait, West Bengal
+                Premium Indoor & Outdoor Plants — Delivery Across India
               </span>
               <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-700 leading-[1.05] mb-5">
-                Plants for Every Space
+                {t('bringNature')}
                 <span className="block bg-gradient-to-r from-sun-300 to-sun-400 bg-clip-text text-transparent">
-                  for Your Business
+                  with Maahin Roots
                 </span>
               </h1>
               <p className="text-base lg:text-lg text-bark-50/90 leading-relaxed max-w-lg mx-auto lg:mx-0 mb-8">
-                Shop healthy indoor, flowering, fruit, outdoor and medicinal plants by the unit. We also help homes and businesses with grass maintenance, lawn care and complete landscape services across West Bengal.
+                Discover premium indoor and outdoor plants, flowering varieties, fruit saplings and gardening essentials for every home.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
                 <button
-                  onClick={onShopNow}
+                  onClick={() => onShopNow()}
                   className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-white text-leaf-700 font-600 rounded-xl hover:bg-leaf-50 transition-colors shadow-xl active:scale-[0.98]"
                 >
-                  Shop Plants
+                  {t('shop')}
                   <ArrowRight className="w-5 h-5" />
                 </button>
                 <button
@@ -118,7 +147,7 @@ export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
               <div className="relative">
                 <img
                   src="https://images.pexels.com/photos/32557128/pexels-photo-32557128.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
-                  alt="Maahin's Greenloft plant nursery and greenhouse"
+                  alt="Maahin Roots Nursery plants and botanical garden"
                   className="rounded-3xl shadow-2xl shadow-black/25 object-cover w-full h-[250px] sm:h-[360px] lg:h-[480px]"
                 />
                 <div className="absolute -bottom-3 left-2 sm:-bottom-5 sm:-left-5 bg-white rounded-2xl shadow-xl p-3 sm:p-4 flex items-center gap-3 animate-float" style={{ animationDelay: '0.5s' }}>
@@ -189,7 +218,7 @@ export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
           {CATEGORIES.map((cat) => (
             <button
               key={cat.name}
-              onClick={onShopNow}
+              onClick={() => onShopNow(cat.name)}
               className={`group rounded-2xl border border-white/80 bg-gradient-to-br ${cat.gradient} p-px text-center shadow-md shadow-leaf-900/5 hover:shadow-xl hover:-translate-y-1 transition-all duration-300`}
             >
               <div className="h-full rounded-[15px] bg-white/95 p-3 sm:p-5">
@@ -289,7 +318,7 @@ export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
             </div>
 
             <button
-              onClick={onShopNow}
+              onClick={() => onShopNow()}
               className="mt-7 inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 text-white font-600 rounded-xl transition-colors shadow-md"
             >
               Shop Plants
@@ -311,7 +340,7 @@ export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
               A Local Team for Greener Spaces
             </h2>
             <p className="text-sm text-leaf-200/80 max-w-2xl mx-auto">
-              From a single plant order to complete lawn and landscape maintenance, Maahin's Greenloft helps homes, offices, gardens and businesses.
+              From a single plant to complete gardening essentials, Maahin Roots Nursery helps make every space greener.
             </p>
           </div>
 
@@ -351,28 +380,87 @@ export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {TESTIMONIALS.map((t) => (
-            <div key={t.name} className="bg-white border border-leaf-100 rounded-2xl p-6 hover:shadow-lg transition-shadow">
+          {reviews.map((review) => (
+            <div key={review.id} className="bg-white border border-leaf-100 rounded-2xl p-6 hover:shadow-lg transition-shadow">
               <Quote className="w-8 h-8 text-leaf-200 mb-3" />
               <div className="flex items-center gap-0.5 mb-3">
-                {Array.from({ length: t.rating }).map((_, i) => (
+                {Array.from({ length: review.rating }).map((_, i) => (
                   <Star key={i} className="w-4 h-4 fill-sun-400 text-sun-400" />
                 ))}
               </div>
-              <p className="text-sm text-leaf-700 leading-relaxed mb-5">"{t.text}"</p>
+              <p className="text-sm text-leaf-700 leading-relaxed mb-5">"{review.comment}"</p>
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-leaf-400 to-leaf-600 flex items-center justify-center text-white text-sm font-700">
-                  {t.name.charAt(0)}
+                  {review.author_name.charAt(0)}
                 </div>
                 <div>
-                  <p className="text-sm font-600 text-leaf-900">{t.name}</p>
-                  <p className="text-xs text-leaf-500 flex items-center gap-1">
-                    <MapPin className="w-3 h-3" /> {t.city}
-                  </p>
+                  <p className="text-sm font-600 text-leaf-900">{review.author_name}</p>
+                  <p className="text-xs text-leaf-500">{review.product_name}</p>
                 </div>
               </div>
             </div>
           ))}
+          {!reviews.length && <p className="md:col-span-3 text-center text-sm text-leaf-500">Customer reviews will appear here after moderation.</p>}
+        </div>
+      </section>
+
+      <section className="bg-leaf-50/70 py-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-end justify-between gap-4 mb-7">
+            <div>
+              <span className="text-xs font-600 uppercase tracking-wider text-coral-500">Seasonal Picks</span>
+              <h2 className="font-display text-3xl font-700 text-leaf-900 mt-2">Fresh ideas for your garden</h2>
+            </div>
+            <button onClick={onViewAll} className="text-sm font-600 text-leaf-700">Explore all plants</button>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {['Monsoon-friendly greens', 'Bright flowering favourites', 'Easy-care indoor plants'].map((title, index) => (
+              <button key={title} onClick={() => onShopNow()} className="min-h-36 rounded-2xl bg-white border border-leaf-100 p-6 text-left hover:shadow-md">
+                <span className="text-xs text-leaf-500">Seasonal collection {index + 1}</span>
+                <h3 className="font-display text-xl font-700 text-leaf-900 mt-2">{title}</h3>
+                <span className="text-sm text-leaf-600 mt-3 inline-block">Shop collection →</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="flex items-end justify-between gap-4 mb-7">
+          <div>
+            <span className="text-xs font-600 uppercase tracking-wider text-leaf-600">Plant Care Blog</span>
+            <h2 className="font-display text-3xl font-700 text-leaf-900 mt-2">Grow with confidence</h2>
+          </div>
+          <a href="/blog" className="text-sm font-600 text-leaf-700">All guides →</a>
+        </div>
+        <div className="grid gap-5 md:grid-cols-3">
+          {blogPosts.map((post) => (
+            <a key={post.id} href={`/blog/${post.slug}`} className="rounded-2xl border border-leaf-100 bg-white overflow-hidden hover:shadow-lg">
+              {post.image_url && <img src={post.image_url} alt={post.title} className="w-full h-44 object-cover" />}
+              <div className="p-5">
+                <h3 className="font-display text-lg font-700 text-leaf-900">{post.title}</h3>
+                <p className="text-sm text-leaf-600 mt-2">{post.excerpt}</p>
+              </div>
+            </a>
+          ))}
+          {!blogPosts.length && <p className="text-sm text-leaf-500">Plant-care guides are being prepared.</p>}
+        </div>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+        <div className="rounded-3xl bg-gradient-to-r from-leaf-800 to-leaf-950 p-7 sm:p-10 text-white grid gap-6 md:grid-cols-2 md:items-center">
+          <div>
+            <h2 className="font-display text-2xl sm:text-3xl font-700">A little more green in your inbox</h2>
+            <p className="text-sm text-leaf-100 mt-2">Subscribe for seasonal plant-care tips and nursery updates.</p>
+          </div>
+          <form onSubmit={subscribe} className="flex flex-col gap-2">
+            <div className="flex gap-2">
+            <input type="email" required value={newsletterEmail} onChange={(event) => setNewsletterEmail(event.target.value)} placeholder="Your email address" className="min-w-0 flex-1 rounded-xl px-4 py-3 text-sm text-leaf-900" />
+            <button className="rounded-xl bg-sun-400 px-5 py-3 text-sm font-700 text-leaf-950">Subscribe</button>
+            </div>
+            <label className="flex items-start gap-2 text-xs text-leaf-100"><input type="checkbox" required className="mt-0.5 accent-leaf-500" /> I agree to receive plant-care and nursery updates by email.</label>
+          </form>
+          {newsletterMessage && <p className="md:col-span-2 text-sm text-leaf-100">{newsletterMessage}</p>}
         </div>
       </section>
 
@@ -387,11 +475,11 @@ export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
               Make Your Space Greener Today
             </h2>
             <p className="text-leaf-50/90 text-base max-w-xl mx-auto mb-7">
-              Order plants by the unit or contact Maahin's Greenloft for grass maintenance, lawn care and landscape services.
+              Shop plants, gardening essentials and practical plant-care supplies for your home and garden.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button
-                onClick={onShopNow}
+                onClick={() => onShopNow()}
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-white text-leaf-700 font-600 rounded-xl hover:bg-leaf-50 transition-colors shadow-lg active:scale-[0.98]"
               >
                 <ShoppingBag className="w-5 h-5" />
@@ -403,6 +491,9 @@ export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
               >
                 View Order History
               </button>
+              <a href={whatsappHref(settings.whatsapp_number, 'Hello Maahin Roots Nursery, I need help choosing plants.')} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 px-7 py-3.5 border border-white/40 text-white font-600 rounded-xl hover:bg-white/10">
+                WhatsApp us
+              </a>
             </div>
           </div>
         </div>
@@ -444,7 +535,7 @@ function BestsellerCard({ product, onAddToCart, onView, index }: {
       <div className="relative aspect-square overflow-hidden bg-leaf-50 cursor-pointer" onClick={() => onView(product)}>
         <img
           src={product.image_url ?? ''}
-          alt={`${product.name} from Maahin's Greenloft plant nursery`}
+          alt={`${product.name} from Maahin Roots Nursery`}
           loading="lazy"
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
         />

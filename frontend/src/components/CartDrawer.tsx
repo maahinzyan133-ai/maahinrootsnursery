@@ -1,15 +1,19 @@
-import { X, ShoppingBag, Minus, Plus, Trash2, ArrowRight, Truck } from 'lucide-react';
+import { X, ShoppingBag, Minus, Plus, Trash2, ArrowRight, Truck, MessageCircle } from 'lucide-react';
 import { useCart } from '@/lib/cart';
 import { formatINR } from '@/lib/constants';
+import { useStoreSettings, whatsappHref } from '@/lib/useStoreSettings';
 
 export function CartDrawer() {
   const { items, isOpen, closeCart, updateQuantity, removeFromCart, subtotal, totalItems, openCheckout } = useCart();
+  const settings = useStoreSettings();
 
   if (!isOpen) return null;
 
-  const shipping = subtotal > 0 ? (subtotal >= 499 ? 0 : 49) : 0;
+  const threshold = Number(settings.free_shipping_threshold);
+  const shipping = subtotal > 0 ? (subtotal >= threshold ? 0 : Number(settings.base_shipping_charge)) : 0;
   const total = subtotal + shipping;
-  const freeShipProgress = Math.min(100, (subtotal / 499) * 100);
+  const freeShipProgress = threshold > 0 ? Math.min(100, (subtotal / threshold) * 100) : 100;
+  const orderMessage = items.map((item) => `${item.name} x ${item.quantity}`).join('\n');
 
   return (
     <div className="fixed inset-0 z-50">
@@ -56,7 +60,7 @@ export function CartDrawer() {
                 </p>
               ) : (
                 <p className="text-sm font-600 text-sun-700 mb-2">
-                  Add {formatINR(499 - subtotal)} more for free delivery!
+                  Add {formatINR(threshold - subtotal)} more for free delivery!
                 </p>
               )}
               <div className="h-2 bg-sun-200 rounded-full overflow-hidden">
@@ -139,6 +143,9 @@ export function CartDrawer() {
                 Proceed to Checkout
                 <ArrowRight className="w-4 h-4" />
               </button>
+              <a href={whatsappHref(settings.whatsapp_number, `Hello Maahin Roots Nursery, I would like to order:\n${orderMessage}`)} target="_blank" rel="noreferrer" className="w-full py-3 rounded-xl border border-leaf-200 text-leaf-700 text-sm font-600 flex items-center justify-center gap-2">
+                <MessageCircle className="w-4 h-4" /> Order on WhatsApp
+              </a>
             </div>
           </>
         )}

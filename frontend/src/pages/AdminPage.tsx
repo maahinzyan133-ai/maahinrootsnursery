@@ -8,7 +8,7 @@ import { InventorySection } from '@/components/admin/InventorySection';
 import { OrdersSection } from '@/components/admin/OrdersSection';
 import { CustomersSection } from '@/components/admin/CustomersSection';
 import { CouponsSection } from '@/components/admin/CouponsSection';
-import { PlaceholderSection } from '@/components/admin/PlaceholderSection';
+import { AdminToolsSection } from '@/components/admin/AdminToolsSection';
 import { useAdminData } from '@/lib/useAdminData';
 import { api } from '@/lib/api';
 
@@ -20,7 +20,7 @@ export function AdminPage({ onExit }: Props) {
   const [active, setActive] = useState('Overview');
   const [sessionReady, setSessionReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
-  const { products, loading, error, saveProduct, deleteProduct, updateOrderStatus, orders, customers, coupons } = useAdminData(isAdmin);
+  const { products, loading, error, saveProduct, deleteProduct, adjustStock, updateOrderStatus, orders, customers } = useAdminData(isAdmin);
 
   useEffect(() => {
     api<{ authenticated: boolean }>('auth/session')
@@ -45,10 +45,10 @@ export function AdminPage({ onExit }: Props) {
       {active === 'Products' && <ProductsSection products={products} onSave={saveProduct} onDelete={deleteProduct} />}
       {active === 'Categories' && <CategoriesSection products={products} />}
       {active === 'Orders' && <OrdersSection orders={orders} onStatusChange={updateOrderStatus} />}
-      {active === 'Inventory' && (loading ? <div className="text-center py-20 text-leaf-500">Loading inventory…</div> : <InventorySection products={products} />)}
+      {active === 'Inventory' && (loading ? <div className="text-center py-20 text-leaf-500">Loading inventory…</div> : <InventorySection products={products} onAdjust={adjustStock} />)}
       {active === 'Customers' && <CustomersSection customers={customers} />}
-      {active === 'Coupons' && <CouponsSection coupons={coupons} />}
-      {['Delivery', 'Reviews', 'Plant Care', 'Reports', 'Settings'].includes(active) && <PlaceholderSection name={active} />}
+      {active === 'Coupons' && <CouponsSection />}
+      {['Blog', 'Delivery', 'Reviews', 'Plant Care', 'Reports', 'Settings'].includes(active) && <AdminToolsSection name={active} products={products} />}
     </AdminLayout>
   );
 }
