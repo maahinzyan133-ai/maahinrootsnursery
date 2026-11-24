@@ -7,10 +7,7 @@ hosting.
 ## Local development
 
 1. Create a MySQL database and import [`schema.mysql.sql`](./schema.mysql.sql).
-   For an existing installation, apply migrations in order:
-   [`001_guest_orders_without_payment.mysql.sql`](./migrations/001_guest_orders_without_payment.mysql.sql),
-   then [`002_store_features.mysql.sql`](./migrations/002_store_features.mysql.sql),
-   before deploying the updated application.
+   This single file contains the complete current database structure and seed data.
 2. Copy `.env.example` to `.env` and set the database connection, a long random
    `SESSION_SECRET`, administrator email, and bcrypt password hash.
 3. From the project root, run `npm install` and then `npm run dev`.
