@@ -4,6 +4,14 @@ The backend is an Express.js API with a MySQL database connection using
 `mysql2`. It is intended to run beside the frontend on Hostinger Node.js
 hosting.
 
+## Backend structure
+
+- `server.js` configures the app, database pool, sessions, shared validation,
+  and error handling.
+- `routes/` contains separate Express routers for authentication, catalog,
+  reviews, coupons, delivery, content, administration, and orders.
+- `schema.mysql.sql` contains the database schema and seed data.
+
 ## Local development
 
 1. Create a MySQL database and import [`schema.mysql.sql`](./schema.mysql.sql).
