@@ -41,7 +41,8 @@ Set the application root to the project root (the folder containing the root
 That root entry loads `backend/server.js`.
 
 Set the build command to `npm run build` so `frontend/dist/` exists at runtime;
-leave the output directory unset. Express serves the built frontend and API
-from the same origin. Configure environment variables in Hostinger rather than
-including `.env` files in the deployment archive, and use HTTPS so the
-HTTP-only admin session cookie works.
+leave the output directory unset. If Hostinger runs the backend workspace build,
+its build script also builds the frontend. Express serves the built frontend
+and API from the same origin. Configure environment variables in Hostinger
+rather than including `.env` files in the deployment archive, and use HTTPS so
+the HTTP-only admin session cookie works.
