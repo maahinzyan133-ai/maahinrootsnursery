@@ -65,7 +65,16 @@ const app = express();
 let sessionStoreReady = false;
 if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 app.disable('x-powered-by');
-app.use(helmet());
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+        imgSrc: ["'self'", 'data:', 'blob:', 'https://images.pexels.com'],
+      },
+    },
+  }),
+);
 app.use(express.json({ limit: '32kb' }));
 app.use((_req, res, next) => {
   if (!sessionStoreReady) {
