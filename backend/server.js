@@ -70,7 +70,7 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-        imgSrc: ["'self'", 'data:', 'blob:', 'https://images.pexels.com'],
+        'img-src': ["'self'", 'data:', 'blob:', 'https://images.pexels.com'],
       },
     },
   }),
