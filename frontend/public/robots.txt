@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /orders
 Disallow: /wishlist
 
-Sitemap: https://maahinrootsnursery.in/sitemap.xml
+Sitemap: https://maahinrootsnursary.in/sitemap.xml
