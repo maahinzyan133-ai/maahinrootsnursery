@@ -232,12 +232,15 @@ app.use((error, _req, res, _next) => {
 
 const port = Number(process.env.PORT || 3001);
 const server = app.listen(port, () => console.log(`Maahin Roots Nursery app listening on port ${port}`));
-try {
-  await sessionStore.onReady();
-  sessionStoreReady = true;
-} catch (error) {
-  console.error('Could not connect to MySQL or initialize the session table:', error);
-  server.close();
-  await pool.end();
-  process.exitCode = 1;
+async function initializeSessionStore() {
+  try {
+    await sessionStore.onReady();
+    sessionStoreReady = true;
+  } catch (error) {
+    console.error('Could not connect to MySQL or initialize the session table:', error);
+    server.close();
+    await pool.end();
+    process.exitCode = 1;
+  }
 }
+initializeSessionStore();
