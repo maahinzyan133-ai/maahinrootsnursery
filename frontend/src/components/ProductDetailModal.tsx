@@ -116,6 +116,7 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: Props) {
             <ProductImage
               imageUrl={product.image_url}
               name={product.name}
+              sku={product.sku}
               category={product.category}
               className="w-full h-full object-cover"
             />

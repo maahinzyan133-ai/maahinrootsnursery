@@ -50,6 +50,7 @@ export function ProductCard({ product, onAddToCart, onViewDetails, index = 0 }: 
         <ProductImage
           imageUrl={product.image_url}
           name={product.name}
+          sku={product.sku}
           category={product.category}
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
         />
