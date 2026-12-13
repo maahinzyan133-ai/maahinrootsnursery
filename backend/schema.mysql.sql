@@ -124,6 +124,8 @@ INSERT IGNORE INTO categories (name) VALUES
   ('Air Purifying Plants'),
   ('Succulents & Cactus'),
   ('Hanging Plants'),
+  ('Palms & Landscaping'),
+  ('Groundcovers & Hedges'),
   ('Fruit Plants'),
   ('Vegetable Plants'),
   ('Medicinal Plants'),
