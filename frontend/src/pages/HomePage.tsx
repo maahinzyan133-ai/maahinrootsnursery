@@ -9,6 +9,7 @@ import type { Product } from '@/lib/models';
 import { useCart } from '@/lib/cart';
 import { formatINR } from '@/lib/constants';
 import { ProductDetailModal } from '@/components/ProductDetailModal';
+import { ProductImage } from '@/components/ProductImage';
 import { SEO } from '@/components/SEO';
 import { useLanguage } from '@/lib/language';
 import { useStoreSettings, whatsappHref } from '@/lib/useStoreSettings';
@@ -533,9 +534,10 @@ function BestsellerCard({ product, onAddToCart, onView, index }: {
       style={{ animationDelay: `${index * 50}ms` }}
     >
       <div className="relative aspect-square overflow-hidden bg-leaf-50 cursor-pointer" onClick={() => onView(product)}>
-        <img
-          src={product.image_url ?? ''}
-          alt={`${product.name} from Maahin Roots Nursery`}
+        <ProductImage
+          imageUrl={product.image_url}
+          name={product.name}
+          category={product.category}
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
         />
         {product.is_bestseller && (

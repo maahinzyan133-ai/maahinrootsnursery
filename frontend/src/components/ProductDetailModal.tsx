@@ -5,6 +5,7 @@ import type { Product, Review } from '@/lib/models';
 import { formatINR, discountPercent } from '@/lib/constants';
 import { SEO } from '@/components/SEO';
 import { useStoreSettings, whatsappHref } from '@/lib/useStoreSettings';
+import { ProductImage } from '@/components/ProductImage';
 
 type Props = {
   product: Product | null;
@@ -112,7 +113,12 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: Props) {
         <div className="grid grid-cols-1 sm:grid-cols-2">
           {/* Image */}
           <div className="relative aspect-square sm:aspect-auto bg-leaf-50 overflow-hidden">
-            <img src={product.image_url ?? ''} alt={product.name} className="w-full h-full object-cover" />
+            <ProductImage
+              imageUrl={product.image_url}
+              name={product.name}
+              category={product.category}
+              className="w-full h-full object-cover"
+            />
             <div className="absolute top-4 left-4 flex flex-col gap-1.5">
               {hasDiscount && (
                 <span className="px-3 py-1.5 bg-gradient-to-r from-coral-500 to-coral-600 text-white text-xs font-700 rounded-full shadow-md">

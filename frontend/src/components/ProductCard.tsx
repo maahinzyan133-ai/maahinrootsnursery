@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { Product } from '@/lib/models';
 import { formatINR, discountPercent } from '@/lib/constants';
 import { getWishlistIds, toggleWishlist, wishlistChangeEvent } from '@/lib/wishlist';
+import { ProductImage } from '@/components/ProductImage';
 
 type Props = {
   product: Product;
@@ -46,9 +47,10 @@ export function ProductCard({ product, onAddToCart, onViewDetails, index = 0 }: 
         className="relative aspect-[4/4.5] overflow-hidden bg-gradient-to-br from-leaf-100 via-sun-50 to-coral-50 cursor-pointer"
         onClick={() => onViewDetails(product)}
       >
-        <img
-          src={product.image_url ?? ''}
-          alt={product.name}
+        <ProductImage
+          imageUrl={product.image_url}
+          name={product.name}
+          category={product.category}
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-leaf-950/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />

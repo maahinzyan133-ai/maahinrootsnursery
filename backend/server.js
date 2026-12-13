@@ -75,10 +75,6 @@ app.use(
     },
   }),
 );
-app.use((_req, res, next) => {
-  res.setHeader('Permissions-Policy', 'unload=(self)');
-  next();
-});
 app.use(express.json({ limit: '32kb' }));
 app.use((_req, res, next) => {
   if (!sessionStoreReady) {
