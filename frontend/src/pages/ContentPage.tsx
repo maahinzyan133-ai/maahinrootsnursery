@@ -11,6 +11,7 @@ type BlogPost = {
   excerpt: string | null;
   content: string;
   image_url: string | null;
+  video_url: string | null;
   language: string;
   created_at: string;
 };
@@ -83,6 +84,7 @@ export function ContentPage({ path, onBack }: Props) {
           error ? <p className="text-coral-600">{error}</p> : post ? (
             <article className="max-w-3xl mx-auto bg-white border border-leaf-100 rounded-2xl p-6 sm:p-10">
               {post.image_url && <img src={post.image_url} alt={post.title} className="w-full max-h-96 object-cover rounded-xl mb-6" />}
+              {post.video_url && <video src={post.video_url} controls playsInline preload="metadata" className="mb-6 max-h-[32rem] w-full rounded-xl bg-black" />}
               {post.excerpt && <p className="text-lg text-leaf-600 mb-6">{post.excerpt}</p>}
               <div className="whitespace-pre-wrap leading-8 text-leaf-800">{post.content}</div>
             </article>
@@ -91,6 +93,7 @@ export function ContentPage({ path, onBack }: Props) {
               {posts.map((item) => (
                 <a key={item.id} href={`/blog/${item.slug}`} className="bg-white rounded-2xl border border-leaf-100 overflow-hidden hover:shadow-lg">
                   {item.image_url && <img src={item.image_url} alt={item.title} className="w-full h-52 object-cover" />}
+                  {!item.image_url && item.video_url && <div className="flex h-52 items-center justify-center bg-leaf-100 text-leaf-700">Video article</div>}
                   <div className="p-5">
                     <p className="text-xs text-leaf-500 mb-2">{new Date(item.created_at).toLocaleDateString('en-IN')}</p>
                     <h2 className="font-display text-xl font-700 text-leaf-900">{item.title}</h2>

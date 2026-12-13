@@ -59,7 +59,7 @@ function App() {
     return (
       <CartProvider>
         <div className="min-h-screen flex flex-col">
-          <Header onNavigate={() => navigate('shop')} onHome={() => navigate('home')} onOrders={() => navigate('orders')} onWishlist={() => navigate('wishlist')} />
+          <Header onNavigate={() => navigate('shop')} onHome={() => navigate('home')} onWishlist={() => navigate('wishlist')} />
         <WishlistPage onBack={() => navigate('shop')} />
           <Footer />
         </div>
@@ -73,7 +73,7 @@ function App() {
     return (
       <CartProvider>
         <div className="min-h-screen flex flex-col">
-          <Header onNavigate={() => navigate('shop')} onHome={() => navigate('home')} onOrders={() => navigate('orders')} onWishlist={() => navigate('wishlist')} />
+          <Header onNavigate={() => navigate('shop')} onHome={() => navigate('home')} onWishlist={() => navigate('wishlist')} />
           <ContentPage path={window.location.pathname} onBack={() => navigate('home')} />
           <Footer />
         </div>
@@ -98,7 +98,6 @@ function App() {
         <Header
           onNavigate={() => navigate('shop')}
           onHome={() => navigate('home')}
-          onOrders={() => navigate('orders')}
           onWishlist={() => navigate('wishlist')}
         />
         <main className="flex-grow">
@@ -106,7 +105,6 @@ function App() {
             <HomePage
               onShopNow={navigateToShop}
               onViewAll={() => navigateToShop()}
-              onOrderHistory={() => navigate('orders')}
             />
           ) : (
             <ShopPage />

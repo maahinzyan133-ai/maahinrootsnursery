@@ -89,6 +89,7 @@ CREATE TABLE IF NOT EXISTS blogs (
   excerpt TEXT NULL,
   content MEDIUMTEXT NOT NULL,
   image_url TEXT NULL,
+  video_url TEXT NULL,
   language VARCHAR(5) NOT NULL DEFAULT 'en',
   is_published TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

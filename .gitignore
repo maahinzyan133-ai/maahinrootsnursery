@@ -9,6 +9,9 @@ dist-ssr/
 **/dist/
 **/dist-ssr/
 
+# Uploaded blog media
+backend/uploads/blog-videos/
+
 # Logs
 logs/
 *.log

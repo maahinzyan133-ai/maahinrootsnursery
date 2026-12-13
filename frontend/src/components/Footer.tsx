@@ -31,14 +31,13 @@ export function Footer() {
                 ['Blog', '/blog'],
                 ['About Us', '/about'],
                 ['Contact Us', '/contact'],
-                ['Track an Order', '/orders'],
               ].map(([label, href]) => <li key={label}><a href={href} className="hover:text-sun-300 transition-colors flex items-center gap-1.5"><Wrench className="w-3 h-3 text-leaf-500" />{label}</a></li>)}
             </ul>
           </div>
           <div>
             <h4 className="font-600 text-white mb-4 text-sm uppercase tracking-wide">Contact Maahin Roots Nursery</h4>
             <ul className="space-y-3 text-sm text-leaf-300">
-              <li className="flex items-start gap-2.5"><MapPin className="w-4 h-4 mt-0.5 text-coral-400 flex-shrink-0" /><span>Hudarait, West Bengal 700135, India</span></li>
+              <li className="flex items-start gap-2.5"><MapPin className="w-4 h-4 mt-0.5 text-coral-400 flex-shrink-0" /><span>Patharghata–Kalikapur Road, near Patharghata Bishnupur Road, New Town, Kolkata, West Bengal 700135, India</span></li>
               <li className="flex items-center gap-2.5"><Phone className="w-4 h-4 text-sun-400 flex-shrink-0" /><a href="tel:+917585825547" className="hover:text-white">+91 75858 25547</a></li>
               <li className="flex items-center gap-2.5"><Phone className="w-4 h-4 text-sun-400 flex-shrink-0" /><a href="tel:06291828459" className="hover:text-white">062918 28459</a></li>
               <li><a href={whatsappHref(settings.whatsapp_number)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#168c45] hover:bg-[#117338] text-white font-600"><MessageCircle className="w-4 h-4" /> WhatsApp Us</a></li>

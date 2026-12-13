@@ -13,6 +13,7 @@ type BlogPost = {
   excerpt: string | null;
   content: string;
   image_url: string | null;
+  video_url: string | null;
   language: string;
   is_published: boolean;
 };
@@ -30,7 +31,7 @@ type Reports = {
   top_products: { name: string; quantity: number }[];
 };
 
-const EMPTY_BLOG = { title: '', slug: '', excerpt: '', content: '', image_url: '', language: 'en', is_published: false };
+const EMPTY_BLOG = { title: '', slug: '', excerpt: '', content: '', image_url: '', video_url: '', language: 'en', is_published: false };
 
 export function AdminToolsSection({ name, products }: Props) {
   const [reviews, setReviews] = useState<(Review & { product_name: string; is_approved: boolean })[]>([]);
@@ -40,6 +41,8 @@ export function AdminToolsSection({ name, products }: Props) {
   const [reports, setReports] = useState<Reports | null>(null);
   const [blogForm, setBlogForm] = useState(EMPTY_BLOG);
   const [editingBlogId, setEditingBlogId] = useState<string | null>(null);
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [videoInputKey, setVideoInputKey] = useState(0);
   const [zoneForm, setZoneForm] = useState({ pincode: '', city: '', state: '', shipping_charge: 49, is_serviceable: true });
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -69,13 +72,19 @@ export function AdminToolsSection({ name, products }: Props) {
   const saveBlog = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
+    setNotice(null);
     try {
+      const body = new FormData();
+      Object.entries(blogForm).forEach(([key, value]) => body.append(key, String(value)));
+      if (videoFile) body.append('video', videoFile);
       await api(editingBlogId ? `admin/blogs/${editingBlogId}` : 'admin/blogs', {
         method: editingBlogId ? 'PATCH' : 'POST',
-        body: blogForm,
+        body,
       });
       setBlogForm(EMPTY_BLOG);
       setEditingBlogId(null);
+      setVideoFile(null);
+      setVideoInputKey((key) => key + 1);
       setNotice('Blog post saved.');
       await load();
     } catch (saveError) {
@@ -161,6 +170,23 @@ export function AdminToolsSection({ name, products }: Props) {
               <input value={blogForm.excerpt} onChange={(event) => setBlogForm({ ...blogForm, excerpt: event.target.value })} placeholder="Short excerpt" className="rounded-xl border border-leaf-200 px-3 py-2.5 text-sm" />
               <input value={blogForm.image_url} onChange={(event) => setBlogForm({ ...blogForm, image_url: event.target.value })} placeholder="Cover image URL" className="rounded-xl border border-leaf-200 px-3 py-2.5 text-sm" />
             </div>
+            <label className="block space-y-2 text-sm text-leaf-700">
+              <span>Video file (MP4, MOV, or WebM; up to 50 MB)</span>
+              <input
+                key={videoInputKey}
+                type="file"
+                accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm"
+                onChange={(event) => setVideoFile(event.target.files?.[0] ?? null)}
+                className="block w-full rounded-xl border border-leaf-200 px-3 py-2 text-sm"
+              />
+            </label>
+            {videoFile && <p className="text-xs text-leaf-600">Selected video: {videoFile.name}</p>}
+            {blogForm.video_url && !videoFile && (
+              <div className="space-y-2">
+                <video src={blogForm.video_url} controls preload="metadata" className="max-h-64 w-full rounded-xl bg-black" />
+                <button type="button" onClick={() => setBlogForm({ ...blogForm, video_url: '' })} className="text-sm text-clay-600">Remove current video</button>
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-4">
               <select value={blogForm.language} onChange={(event) => setBlogForm({ ...blogForm, language: event.target.value })} className="rounded-xl border border-leaf-200 px-3 py-2 text-sm"><option value="en">English</option><option value="hi">Hindi</option><option value="bn">Bengali</option></select>
               <label className="flex items-center gap-2 text-sm text-leaf-700"><input type="checkbox" checked={blogForm.is_published} onChange={(event) => setBlogForm({ ...blogForm, is_published: event.target.checked })} /> Publish</label>
@@ -168,7 +194,7 @@ export function AdminToolsSection({ name, products }: Props) {
             <textarea required rows={6} value={blogForm.content} onChange={(event) => setBlogForm({ ...blogForm, content: event.target.value })} placeholder="Article content" className="w-full rounded-xl border border-leaf-200 px-3 py-2.5 text-sm" />
             <div className="flex gap-2">
               <button className="inline-flex items-center gap-2 rounded-xl bg-leaf-600 px-4 py-2.5 text-sm font-600 text-white"><Plus className="w-4 h-4" /> Save article</button>
-              {editingBlogId && <button type="button" onClick={() => { setEditingBlogId(null); setBlogForm(EMPTY_BLOG); }} className="rounded-xl border px-4 py-2.5 text-sm">Cancel edit</button>}
+              {editingBlogId && <button type="button" onClick={() => { setEditingBlogId(null); setBlogForm(EMPTY_BLOG); setVideoFile(null); setVideoInputKey((key) => key + 1); }} className="rounded-xl border px-4 py-2.5 text-sm">Cancel edit</button>}
             </div>
           </form>
           <div className="space-y-3">
@@ -176,7 +202,7 @@ export function AdminToolsSection({ name, products }: Props) {
               <div key={blog.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-leaf-100 bg-white p-4">
                 <div><p className="font-700 text-leaf-900">{blog.title}</p><p className="text-xs text-leaf-500">/{blog.slug} · {blog.language} · {blog.is_published ? 'Published' : 'Draft'}</p></div>
                 <div className="flex gap-2">
-                  <button onClick={() => { setEditingBlogId(blog.id); setBlogForm({ ...blog, excerpt: blog.excerpt ?? '', image_url: blog.image_url ?? '' }); }} aria-label={`Edit ${blog.title}`} className="rounded-lg border p-2 text-leaf-700"><Pencil className="w-4 h-4" /></button>
+                  <button onClick={() => { setEditingBlogId(blog.id); setBlogForm({ ...blog, excerpt: blog.excerpt ?? '', image_url: blog.image_url ?? '', video_url: blog.video_url ?? '' }); setVideoFile(null); setVideoInputKey((key) => key + 1); }} aria-label={`Edit ${blog.title}`} className="rounded-lg border p-2 text-leaf-700"><Pencil className="w-4 h-4" /></button>
                   <button onClick={() => void act(() => api(`admin/blogs/${blog.id}`, { method: 'DELETE' }))} aria-label={`Delete ${blog.title}`} className="rounded-lg border p-2 text-clay-600"><Trash2 className="w-4 h-4" /></button>
                 </div>
               </div>

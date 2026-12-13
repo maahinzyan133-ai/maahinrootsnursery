@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { mkdirSync } from 'node:fs';
 import dotenv from 'dotenv';
 import express from 'express';
 import path from 'node:path';
@@ -55,6 +56,8 @@ const pool = mysql.createPool({
 });
 const MySQLSessionStore = MySQLSessionStoreFactory(session);
 const frontendDist = fileURLToPath(new URL('../frontend/dist/', import.meta.url));
+const blogVideoDirectory = fileURLToPath(new URL('./uploads/blog-videos/', import.meta.url));
+mkdirSync(blogVideoDirectory, { recursive: true });
 const sessionStore = new MySQLSessionStore({
   createDatabaseTable: true,
   clearExpired: true,
@@ -94,6 +97,10 @@ app.use(session({
     sameSite: 'lax',
     maxAge: 8 * 60 * 60 * 1000,
   },
+}));
+app.use('/media/blog-videos', express.static(blogVideoDirectory, {
+  immutable: true,
+  maxAge: '1y',
 }));
 
 class ApiError extends Error {
@@ -233,6 +240,10 @@ app.use((req, res, next) => {
 });
 app.use((error, _req, res, _next) => {
   if (error instanceof ApiError) return res.status(error.status).json({ error: error.message });
+  if (error.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'Blog videos must be 50 MB or smaller.' });
+  if (typeof error.code === 'string' && error.code.startsWith('LIMIT_')) {
+    return res.status(422).json({ error: 'The blog video upload is invalid or contains too many fields.' });
+  }
   if (error.code === 'ER_DUP_ENTRY') return res.status(409).json({ error: 'A product with this SKU already exists.' });
   if (error instanceof SyntaxError && 'body' in error) return res.status(400).json({ error: 'A valid JSON request body is required.' });
   console.error(error);
@@ -244,6 +255,14 @@ const server = app.listen(port, () => console.log(`Maahin Roots Nursery app list
 async function initializeSessionStore() {
   try {
     await sessionStore.onReady();
+    const [columns] = await pool.query("SHOW COLUMNS FROM blogs LIKE 'video_url'");
+    if (!columns.length) {
+      try {
+        await pool.query('ALTER TABLE blogs ADD COLUMN video_url TEXT NULL AFTER image_url');
+      } catch (error) {
+        if (error.code !== 'ER_DUP_FIELDNAME') throw error;
+      }
+    }
     sessionStoreReady = true;
   } catch (error) {
     console.error('Could not connect to MySQL or initialize the session table:', error);

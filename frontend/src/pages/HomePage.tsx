@@ -17,7 +17,6 @@ import { useStoreSettings, whatsappHref } from '@/lib/useStoreSettings';
 type Props = {
   onShopNow: (category?: string) => void;
   onViewAll: () => void;
-  onOrderHistory: () => void;
 };
 
 const CATEGORIES = [
@@ -34,9 +33,9 @@ const CATEGORIES = [
 ];
 
 type HomeReview = { id: string; author_name: string; rating: number; comment: string; product_name: string };
-type BlogCard = { id: string; title: string; slug: string; excerpt: string | null; image_url: string | null };
+type BlogCard = { id: string; title: string; slug: string; excerpt: string | null; image_url: string | null; video_url: string | null };
 
-export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
+export function HomePage({ onShopNow, onViewAll }: Props) {
   const { addToCart } = useCart();
   const { t } = useLanguage();
   const settings = useStoreSettings();
@@ -126,12 +125,6 @@ export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
                 >
                   {t('shop')}
                   <ArrowRight className="w-5 h-5" />
-                </button>
-                <button
-                  onClick={onOrderHistory}
-                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-white/10 backdrop-blur border border-white/20 text-white font-600 rounded-xl hover:bg-white/20 transition-colors"
-                >
-                  Track My Orders
                 </button>
               </div>
 
@@ -282,7 +275,7 @@ export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
           <div className="relative order-2 lg:order-1">
             <img
               src="https://images.pexels.com/photos/7616951/pexels-photo-7616951.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
-              alt="Plant care and landscape support in Hudarait West Bengal"
+              alt="Plant care and landscape support in Patharghata, New Town, Kolkata"
               className="rounded-3xl shadow-xl object-cover w-full h-[260px] sm:h-[360px] lg:h-[440px]"
             />
             <div className="absolute -bottom-4 -right-4 bg-gradient-to-br from-sky-600 to-sky-800 text-white rounded-2xl shadow-xl p-5 max-w-[200px]">
@@ -438,6 +431,7 @@ export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
           {blogPosts.map((post) => (
             <a key={post.id} href={`/blog/${post.slug}`} className="rounded-2xl border border-leaf-100 bg-white overflow-hidden hover:shadow-lg">
               {post.image_url && <img src={post.image_url} alt={post.title} className="w-full h-44 object-cover" />}
+              {post.video_url && <span className="mx-5 mt-4 inline-flex rounded-full bg-leaf-100 px-3 py-1 text-xs font-600 text-leaf-700">Video article</span>}
               <div className="p-5">
                 <h3 className="font-display text-lg font-700 text-leaf-900">{post.title}</h3>
                 <p className="text-sm text-leaf-600 mt-2">{post.excerpt}</p>
@@ -485,12 +479,6 @@ export function HomePage({ onShopNow, onViewAll, onOrderHistory }: Props) {
               >
                 <ShoppingBag className="w-5 h-5" />
                 Shop Plants
-              </button>
-              <button
-                onClick={onOrderHistory}
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-white/10 backdrop-blur border border-white/20 text-white font-600 rounded-xl hover:bg-white/20 transition-colors"
-              >
-                View Order History
               </button>
               <a href={whatsappHref(settings.whatsapp_number, 'Hello Maahin Roots Nursery, I need help choosing plants.')} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 px-7 py-3.5 border border-white/40 text-white font-600 rounded-xl hover:bg-white/10">
                 WhatsApp us

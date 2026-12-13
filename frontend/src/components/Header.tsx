@@ -1,4 +1,4 @@
-import { ShoppingBag, Menu, X, Leaf, Package, MessageCircle, Heart } from 'lucide-react';
+import { ShoppingBag, Menu, X, Leaf, MessageCircle, Heart } from 'lucide-react';
 import { useState } from 'react';
 import { useCart } from '@/lib/cart';
 import { useLanguage } from '@/lib/language';
@@ -7,7 +7,6 @@ import { useStoreSettings, whatsappHref } from '@/lib/useStoreSettings';
 type Props = {
   onNavigate: () => void;
   onHome: () => void;
-  onOrders: () => void;
   onWishlist: () => void;
 };
 
@@ -16,7 +15,7 @@ const NAV_LINKS: { label: string; action: 'home' | 'shop' }[] = [
   { label: 'Shop', action: 'shop' },
 ];
 
-export function Header({ onNavigate, onHome, onOrders, onWishlist }: Props) {
+export function Header({ onNavigate, onHome, onWishlist }: Props) {
   const { totalItems, openCart } = useCart();
   const { language, setLanguage, t } = useLanguage();
   const settings = useStoreSettings();
@@ -48,9 +47,6 @@ export function Header({ onNavigate, onHome, onOrders, onWishlist }: Props) {
                 {t(link.action)}
               </button>
             ))}
-            <button onClick={() => { onOrders(); }} className="px-3.5 py-2 text-sm font-500 text-leaf-800 hover:text-leaf-600 hover:bg-leaf-50 rounded-lg transition-colors">
-              {t('trackOrder')}
-            </button>
             <button onClick={onWishlist} className="px-3.5 py-2 text-sm font-500 text-leaf-800 hover:text-leaf-600 hover:bg-leaf-50 rounded-lg transition-colors">
               {t('wishlist')}
             </button>
@@ -58,9 +54,6 @@ export function Header({ onNavigate, onHome, onOrders, onWishlist }: Props) {
 
           {/* Actions */}
           <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
-            <button onClick={onOrders} className="hidden lg:flex w-10 h-10 items-center justify-center text-leaf-700 hover:bg-leaf-50 rounded-lg transition-colors">
-              <Package className="w-5 h-5" aria-label="Track order" />
-            </button>
             <button onClick={onWishlist} className="hidden lg:flex w-10 h-10 items-center justify-center text-leaf-700 hover:bg-leaf-50 rounded-lg transition-colors" aria-label="Wishlist">
               <Heart className="w-5 h-5" />
             </button>
@@ -107,10 +100,6 @@ export function Header({ onNavigate, onHome, onOrders, onWishlist }: Props) {
                   {link.label}
                 </button>
               ))}
-              <button onClick={() => { onOrders(); setMobileOpen(false); }} className="flex items-center gap-2 px-4 py-3 text-left text-sm font-600 text-leaf-800 hover:bg-white rounded-xl transition-colors">
-                <Package className="w-4 h-4 text-leaf-400" />
-                Track Order
-              </button>
               <button onClick={() => { onWishlist(); setMobileOpen(false); }} className="flex items-center gap-2 px-4 py-3 text-left text-sm font-600 text-leaf-800 hover:bg-white rounded-xl transition-colors">
                 <Heart className="w-4 h-4 text-leaf-400" />
                 Wishlist
