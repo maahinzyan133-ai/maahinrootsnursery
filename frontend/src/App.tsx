@@ -42,6 +42,7 @@ function App() {
     setPage('shop');
     const path = category ? `/shop?category=${encodeURIComponent(category)}` : '/shop';
     if (window.location.pathname + window.location.search !== path) window.history.pushState({}, '', path);
+    window.dispatchEvent(new Event('shop-category-change'));
     window.scrollTo(0, 0);
   };
 

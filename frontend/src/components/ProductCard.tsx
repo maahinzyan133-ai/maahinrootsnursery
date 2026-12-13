@@ -49,7 +49,6 @@ export function ProductCard({ product, onAddToCart, onViewDetails, index = 0 }: 
         <img
           src={product.image_url ?? ''}
           alt={product.name}
-          loading="lazy"
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-leaf-950/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />

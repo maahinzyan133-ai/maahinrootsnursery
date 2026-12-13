@@ -61,6 +61,21 @@ export function ShopPage() {
   const [inStockOnly, setInStockOnly] = useState(false);
 
   useEffect(() => {
+    const syncCategoryFromUrl = () => {
+      const requested = new URLSearchParams(window.location.search).get('category');
+      setActiveFilter(requested || 'All Plants');
+      setPage(1);
+    };
+
+    window.addEventListener('popstate', syncCategoryFromUrl);
+    window.addEventListener('shop-category-change', syncCategoryFromUrl);
+    return () => {
+      window.removeEventListener('popstate', syncCategoryFromUrl);
+      window.removeEventListener('shop-category-change', syncCategoryFromUrl);
+    };
+  }, []);
+
+  useEffect(() => {
     api<{ name: string; parent_id: number | null }[]>('categories')
       .then((rows) => setCategories((current) => [
         'All Plants',

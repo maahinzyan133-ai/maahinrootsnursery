@@ -536,7 +536,6 @@ function BestsellerCard({ product, onAddToCart, onView, index }: {
         <img
           src={product.image_url ?? ''}
           alt={`${product.name} from Maahin Roots Nursery`}
-          loading="lazy"
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
         />
         {product.is_bestseller && (
