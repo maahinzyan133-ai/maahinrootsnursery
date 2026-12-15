@@ -79,8 +79,23 @@ app.use(
   }),
 );
 app.use(express.json({ limit: '32kb' }));
+app.use('/media/blog-videos', express.static(blogVideoDirectory, {
+  immutable: true,
+  maxAge: '1y',
+}));
+app.use(express.static(frontendDist, { index: false, maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0 }));
+app.use((req, res, next) => {
+  if (req.path.startsWith('/api/') || !['GET', 'HEAD'].includes(req.method)) {
+    return next();
+  }
+  res.sendFile(path.join(frontendDist, 'index.html'), (error) => {
+    if (error) next(error);
+  });
+});
 app.use((_req, res, next) => {
   if (!sessionStoreReady) {
+    res.set('X-Application-Status', 'starting');
+    res.set('Retry-After', '1');
     return res.status(503).json({ error: 'The application is starting up.' });
   }
   next();
@@ -98,11 +113,6 @@ app.use(session({
     maxAge: 8 * 60 * 60 * 1000,
   },
 }));
-app.use('/media/blog-videos', express.static(blogVideoDirectory, {
-  immutable: true,
-  maxAge: '1y',
-}));
-
 class ApiError extends Error {
   constructor(status, message) {
     super(message);
@@ -229,14 +239,11 @@ registerContentRoutes(app, routeDependencies);
 registerAdminRoutes(app, routeDependencies);
 registerOrdersRoutes(app, routeDependencies);
 
-app.use(express.static(frontendDist, { index: false, maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0 }));
-app.use((req, res, next) => {
+app.use((req, _res, next) => {
   if (req.path.startsWith('/api/') || !['GET', 'HEAD'].includes(req.method)) {
     return next(new ApiError(404, 'API endpoint not found.'));
   }
-  res.sendFile(path.join(frontendDist, 'index.html'), (error) => {
-    if (error) next(error);
-  });
+  next();
 });
 app.use((error, _req, res, _next) => {
   if (error instanceof ApiError) return res.status(error.status).json({ error: error.message });
