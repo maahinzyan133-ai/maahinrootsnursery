@@ -251,7 +251,9 @@ app.use((error, _req, res, _next) => {
 });
 
 const port = Number(process.env.PORT || 3001);
-const server = app.listen(port, () => console.log(`Maahin Roots Nursery app listening on port ${port}`));
+const server = app.listen(port, '0.0.0.0', () => {
+  console.log(`Maahin Roots Nursery app listening on port ${port}`);
+});
 async function initializeSessionStore() {
   try {
     await sessionStore.onReady();
