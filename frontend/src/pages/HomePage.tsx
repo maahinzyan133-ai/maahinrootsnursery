@@ -10,6 +10,7 @@ import { useCart } from '@/lib/cart-context';
 import { formatINR } from '@/lib/constants';
 import { ProductDetailModal } from '@/components/ProductDetailModal';
 import { ProductImage } from '@/components/ProductImage';
+import { getUniquePlantImages } from '@/lib/plant-photos';
 import { SEO } from '@/components/SEO';
 import { useLanguage } from '@/lib/language';
 import { useStoreSettings, whatsappHref } from '@/lib/useStoreSettings';
@@ -96,7 +97,7 @@ export function HomePage({ onShopNow, onViewAll }: Props) {
   useEffect(() => {
     api<Product[]>('products', { query: { featured: '1' } })
       .then((products) => products.length ? products : api<Product[]>('products'))
-      .then((products) => setBestsellers(products.slice(0, 8)))
+      .then((products) => setBestsellers(getUniquePlantImages(products.slice(0, 8))))
       .catch((error: unknown) => console.error('Could not load featured plants:', error));
     api<HomeReview[]>('reviews', { query: { featured: '1' } })
       .then(setReviews)
@@ -635,7 +636,6 @@ function BestsellerCard({ product, onAddToCart, onView, index }: {
 }) {
   const salePrice = product.sale_price ?? product.price;
   const hasDiscount = product.sale_price !== null && product.sale_price < product.price;
-  const outOfStock = product.stock === 0;
 
   return (
     <div
@@ -660,11 +660,6 @@ function BestsellerCard({ product, onAddToCart, onView, index }: {
             BULK OFF
           </span>
         )}
-        {outOfStock && (
-          <div className="absolute inset-0 bg-leaf-950/55 flex items-center justify-center">
-            <span className="px-4 py-2 bg-white text-coral-600 text-sm font-700 rounded-xl">Out of Stock</span>
-          </div>
-        )}
       </div>
       <div className="p-3.5 flex flex-col flex-grow">
         <h3 className="font-display text-sm font-600 text-leaf-900 leading-snug mb-1 line-clamp-1">{product.name}</h3>
@@ -677,7 +672,6 @@ function BestsellerCard({ product, onAddToCart, onView, index }: {
           </div>
           <button
             onClick={() => onAddToCart(product)}
-            disabled={outOfStock}
             className="w-9 h-9 rounded-xl bg-gradient-to-br from-leaf-500 to-leaf-600 hover:from-leaf-600 hover:to-leaf-700 disabled:from-leaf-200 disabled:to-leaf-200 disabled:cursor-not-allowed text-white flex items-center justify-center transition-all shadow-sm active:scale-90"
           >
             <ShoppingBag className="w-4 h-4" />

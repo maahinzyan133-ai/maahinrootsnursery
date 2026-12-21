@@ -102,9 +102,84 @@ const PHOTO_IDS: Record<string, number> = {
   'FRT-005': 3187119,
 };
 
-export function getPlantPhoto(sku: string): string | undefined {
+export function getPlantPhoto(sku: string, name = ''): string | undefined {
   const photoId = PHOTO_IDS[sku];
-  return photoId
-    ? `https://images.pexels.com/photos/${photoId}/pexels-photo-${photoId}.jpeg?auto=compress&cs=tinysrgb&w=900`
+  if (photoId) {
+    return `https://images.pexels.com/photos/${photoId}/pexels-photo-${photoId}.jpeg?auto=compress&cs=tinysrgb&w=900`;
+  }
+
+  const normalizedName = name.toLowerCase();
+  let namePhotoId: number | undefined;
+  if (normalizedName.includes('mango')) namePhotoId = 36920258;
+  else if (normalizedName.includes('guava')) namePhotoId = 34181400;
+  else if (normalizedName.includes('lemon') || normalizedName.includes('citrus') || normalizedName.includes('orange')) namePhotoId = 39589424;
+  else if (normalizedName.includes('banana')) namePhotoId = 3187119;
+  else if (normalizedName.includes('pomegranate')) namePhotoId = 2294412;
+  else if (normalizedName.includes('papaya')) namePhotoId = 3187119;
+  else if (normalizedName.includes('litchi')) namePhotoId = 20987903;
+  else if (normalizedName.includes('jackfruit')) namePhotoId = 12639142;
+  else if (normalizedName.includes('sapota') || normalizedName.includes('chikoo')) namePhotoId = 28884216;
+  else if (normalizedName.includes('jamun')) namePhotoId = 8668726;
+  else if (normalizedName.includes('dragon fruit')) namePhotoId = 2351813;
+  else if (normalizedName.includes('amla') || normalizedName.includes('gooseberry')) namePhotoId = 39589424;
+  else if (normalizedName.includes('custard apple')) namePhotoId = 11669555;
+  else if (normalizedName.includes('apple ber')) namePhotoId = 11669555;
+  else if (normalizedName.includes('tamarind')) namePhotoId = 13666672;
+  else if (normalizedName.includes('cashew')) namePhotoId = 35536889;
+  else if (normalizedName.includes('pineapple')) namePhotoId = 3187119;
+  else if (normalizedName.includes('mulberry')) namePhotoId = 2294412;
+  else if (normalizedName.includes('coconut')) namePhotoId = 7457203;
+  else if (normalizedName.includes('grass') || normalizedName.includes('lawn')) namePhotoId = 16543179;
+
+  return namePhotoId
+    ? `https://images.pexels.com/photos/${namePhotoId}/pexels-photo-${namePhotoId}.jpeg?auto=compress&cs=tinysrgb&w=900`
     : undefined;
+}
+
+export function getUniquePlantImages<T extends {
+  sku: string;
+  name: string;
+  category: string;
+  image_url: string | null;
+}>(products: T[]): T[] {
+  const usedImageSources = new Set<string>();
+
+  return products.map((product) => {
+    const imageUrl = getPlantPhoto(product.sku, product.name) ?? product.image_url;
+    if (!imageUrl) return product;
+
+    let imageKey = imageUrl;
+    try {
+      const parsed = new URL(imageUrl);
+      imageKey = `${parsed.origin}${parsed.pathname}`;
+    } catch {
+      // Keep non-URL image sources as-is.
+    }
+
+    if (!usedImageSources.has(imageKey)) {
+      usedImageSources.add(imageKey);
+      return product;
+    }
+
+    return {
+      ...product,
+      image_url: createPlantPlaceholder(product.name, product.sku, product.category),
+    };
+  });
+}
+
+export function createPlantPlaceholder(name: string, sku: string, category: string): string {
+  const hash = [...sku].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 7);
+  const hue = hash % 360;
+  const escapeXml = (value: string) => value.replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&apos;',
+  })[char] ?? char);
+  const safeName = escapeXml(name);
+  const safeCategory = escapeXml(category);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="hsl(${hue} 45% 92%)"/><stop offset="1" stop-color="hsl(${(hue + 55) % 360} 45% 82%)"/></linearGradient></defs><rect width="900" height="900" fill="url(#bg)"/><circle cx="450" cy="340" r="180" fill="hsl(${hue} 40% 72%)" opacity=".45"/><path d="M450 560c-12-145 15-270 108-360-4 107-20 174-108 360Zm0 0c-13-129-83-211-174-253 28 99 68 168 174 253Z" fill="hsl(${hue} 42% 42%)"/><path d="M450 560v-300" stroke="hsl(${hue} 42% 32%)" stroke-width="14" stroke-linecap="round"/><text x="450" y="660" text-anchor="middle" fill="#183b2b" font-family="Arial,sans-serif" font-size="34" font-weight="700">${safeName}</text><text x="450" y="710" text-anchor="middle" fill="#426451" font-family="Arial,sans-serif" font-size="22">${safeCategory} · ${escapeXml(sku)}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }

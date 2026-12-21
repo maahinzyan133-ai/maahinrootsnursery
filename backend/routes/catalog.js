@@ -8,7 +8,7 @@ export default function registerCatalogRoutes(app, dependencies) {
     const adminView = req.query.admin === '1';
     if (adminView && !req.session.admin) throw new ApiError(401, 'Please sign in as an administrator.');
     const where = [];
-    if (!adminView) where.push('is_active = 1');
+    if (!adminView) where.push('is_active = 1', 'stock > 0');
     if (!adminView && req.query.featured === '1') where.push('is_bestseller = 1');
     if (typeof req.query.category === 'string') {
       where.push('category = ?');

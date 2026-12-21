@@ -6,6 +6,7 @@ import { CATEGORIES } from '@/lib/constants';
 import { useCart } from '@/lib/cart-context';
 import { ProductCard } from '@/components/ProductCard';
 import { ProductDetailModal } from '@/components/ProductDetailModal';
+import { getUniquePlantImages } from '@/lib/plant-photos';
 import { SEO } from '@/components/SEO';
 import { useStoreSettings } from '@/lib/useStoreSettings';
 
@@ -58,7 +59,6 @@ export function ShopPage() {
   const [showAllFilters, setShowAllFilters] = useState(false);
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
-  const [inStockOnly, setInStockOnly] = useState(false);
 
   useEffect(() => {
     const syncCategoryFromUrl = () => {
@@ -97,7 +97,7 @@ export function ShopPage() {
         if (!cancelled) setError('Could not load plants. Please try again.');
       }
       if (cancelled) return;
-      setProducts(data);
+      setProducts(getUniquePlantImages(data));
       setCategories((current) => [
         ...new Set(['All Plants', ...current.slice(1), ...data.map((product) => product.subcategory).filter((value): value is string => Boolean(value))]),
       ]);
@@ -114,7 +114,6 @@ export function ShopPage() {
     }
     if (minPrice) list = list.filter((p) => (p.sale_price ?? p.price) >= Number(minPrice));
     if (maxPrice) list = list.filter((p) => (p.sale_price ?? p.price) <= Number(maxPrice));
-    if (inStockOnly) list = list.filter((p) => p.stock > 0);
     if (search.trim()) {
       const q = search.toLowerCase();
       list = list.filter((p) => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q));
@@ -134,7 +133,7 @@ export function ShopPage() {
         list.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     }
     return list;
-  }, [products, activeFilter, search, sort, minPrice, maxPrice, inStockOnly]);
+  }, [products, activeFilter, search, sort, minPrice, maxPrice]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const currentPage = Math.min(page, totalPages);
@@ -280,10 +279,6 @@ export function ShopPage() {
           </label>
           <label className="flex items-center gap-2 text-sm text-leaf-700">
             Max ₹ <input type="number" min={0} value={maxPrice} onChange={(event) => { setMaxPrice(event.target.value); setPage(1); }} className="w-24 rounded-lg border border-leaf-200 px-2 py-1.5" />
-          </label>
-          <label className="flex items-center gap-2 text-sm text-leaf-700">
-            <input type="checkbox" checked={inStockOnly} onChange={(event) => { setInStockOnly(event.target.checked); setPage(1); }} className="accent-leaf-600" />
-            In stock only
           </label>
         </div>
 

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Sprout } from 'lucide-react';
-import { getPlantPhoto } from '@/lib/plant-photos';
+import { createPlantPlaceholder, getPlantPhoto } from '@/lib/plant-photos';
 
 type Props = {
   imageUrl: string | null;
@@ -11,31 +10,19 @@ type Props = {
 };
 
 export function ProductImage({ imageUrl, name, sku, category, className = '' }: Props) {
-  const productImage = getPlantPhoto(sku) ?? imageUrl;
+  const mappedPhoto = getPlantPhoto(sku, name);
+  const productImage = imageUrl?.startsWith('data:image/svg+xml,')
+    ? imageUrl
+    : mappedPhoto ?? imageUrl ?? createPlantPlaceholder(name, sku, category);
   const [src, setSrc] = useState(productImage ?? '');
 
   useEffect(() => {
     setSrc(productImage ?? '');
   }, [productImage]);
 
-  if (!src) {
-    return (
-      <div
-        className={`${className} flex items-center justify-center bg-gradient-to-br from-leaf-100 via-sun-50 to-coral-50 text-leaf-600`}
-        role="img"
-        aria-label={`Image unavailable for ${name}`}
-      >
-        <div className="flex flex-col items-center gap-2 p-4 text-center">
-          <Sprout className="h-10 w-10" />
-          <span className="text-xs font-600">{category}</span>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <img
-      src={src}
+      src={src || createPlantPlaceholder(name, sku, category)}
       alt={name}
       className={className}
       onError={() => setSrc('')}

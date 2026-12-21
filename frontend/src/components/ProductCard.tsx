@@ -35,7 +35,6 @@ export function ProductCard({ product, onAddToCart, onViewDetails, index = 0 }: 
   }, [product.id]);
   const salePrice = product.sale_price ?? product.price;
   const hasDiscount = product.sale_price !== null && product.sale_price < product.price;
-  const outOfStock = product.stock === 0;
   const gradient = CATEGORY_GRADIENTS[product.category] ?? 'from-leaf-500 to-leaf-600';
 
   return (
@@ -99,13 +98,6 @@ export function ProductCard({ product, onAddToCart, onViewDetails, index = 0 }: 
           <Eye className="w-4 h-4" />
         </button>
 
-        {outOfStock && (
-          <div className="absolute inset-0 bg-leaf-950/55 flex items-center justify-center">
-            <span className="px-4 py-2 bg-white text-coral-600 text-sm font-700 rounded-xl shadow-lg">
-              Out of Stock
-            </span>
-          </div>
-        )}
       </div>
 
       <div className="p-3 sm:p-3.5 flex flex-col flex-grow">
@@ -130,7 +122,6 @@ export function ProductCard({ product, onAddToCart, onViewDetails, index = 0 }: 
           </div>
           <button
             onClick={() => onAddToCart(product)}
-            disabled={outOfStock}
             className="w-9 h-9 rounded-xl bg-gradient-to-br from-leaf-500 to-leaf-600 hover:from-leaf-600 hover:to-leaf-700 disabled:from-leaf-200 disabled:to-leaf-200 disabled:cursor-not-allowed text-white flex items-center justify-center transition-all shadow-sm hover:shadow-md active:scale-90"
             aria-label={`Add ${product.name} to cart`}
           >
