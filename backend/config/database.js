@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import mysql from 'mysql2/promise';
 
 export function createDatabasePool(databaseConfig) {
@@ -26,4 +27,10 @@ export async function initializeDatabase(pool) {
       if (error.code !== 'ER_DUP_FIELDNAME') throw error;
     }
   }
+
+  const curatedProductsSql = await readFile(
+    new URL('../migrations/20261221_curated_products.sql', import.meta.url),
+    'utf8',
+  );
+  await pool.query(curatedProductsSql);
 }

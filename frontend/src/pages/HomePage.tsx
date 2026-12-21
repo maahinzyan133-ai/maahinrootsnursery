@@ -32,6 +32,27 @@ const CATEGORIES = [
   { name: 'Soil, Fertilizer & Pots', icon: PackageCheck, gradient: 'from-bark-400 to-bark-600', desc: 'Growing essentials' },
 ];
 
+const CURATED_COLLECTIONS = [
+  {
+    title: 'Indoor greens for bright corners',
+    description: 'Explore patterned foliage, snake plants and compact succulents for home or office.',
+    category: 'Indoor Plants',
+    icon: Leaf,
+  },
+  {
+    title: 'Flowering plants for seasonal colour',
+    description: 'Browse hibiscus, lisianthus and other flowering favourites for your garden.',
+    category: 'Flowering Plants',
+    icon: Flower2,
+  },
+  {
+    title: 'Fruit plants for home gardens',
+    description: 'Discover grafted guava and tropical fruit plants for suitable growing spaces.',
+    category: 'Fruit Plants',
+    icon: Apple,
+  },
+];
+
 type HomeReview = { id: string; author_name: string; rating: number; comment: string; product_name: string };
 type BlogCard = { id: string; title: string; slug: string; excerpt: string | null; image_url: string | null; video_url: string | null };
 type CatalogSearchInput = { query: string; category?: string };
@@ -481,21 +502,40 @@ export function HomePage({ onShopNow, onViewAll }: Props) {
 
       <section className="bg-leaf-50/70 py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-end justify-between gap-4 mb-7">
+          <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
             <div>
-              <span className="text-xs font-600 uppercase tracking-wider text-coral-500">Seasonal Picks</span>
-              <h2 className="font-display text-3xl font-700 text-leaf-900 mt-2">Fresh ideas for your garden</h2>
+              <div className="mb-7">
+                <span className="text-xs font-600 uppercase tracking-wider text-coral-500">Curated for your space</span>
+                <h2 className="font-display text-3xl font-700 text-leaf-900 mt-2">Find a plant to suit your garden</h2>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-3">
+                {CURATED_COLLECTIONS.map((collection) => (
+                  <button
+                    key={collection.category}
+                    onClick={() => onShopNow(collection.category)}
+                    className="min-h-44 rounded-2xl bg-white border border-leaf-100 p-5 text-left hover:shadow-md transition-shadow"
+                  >
+                    <collection.icon className="w-6 h-6 text-leaf-600 mb-4" />
+                    <h3 className="font-display text-lg font-700 text-leaf-900">{collection.title}</h3>
+                    <p className="text-sm text-leaf-600 mt-2">{collection.description}</p>
+                    <span className="text-sm font-600 text-leaf-700 mt-3 inline-block">Explore plants →</span>
+                  </button>
+                ))}
+              </div>
             </div>
-            <button onClick={onViewAll} className="text-sm font-600 text-leaf-700">Explore all plants</button>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {['Monsoon-friendly greens', 'Bright flowering favourites', 'Easy-care indoor plants'].map((title, index) => (
-              <button key={title} onClick={() => onShopNow()} className="min-h-36 rounded-2xl bg-white border border-leaf-100 p-6 text-left hover:shadow-md">
-                <span className="text-xs text-leaf-500">Seasonal collection {index + 1}</span>
-                <h3 className="font-display text-xl font-700 text-leaf-900 mt-2">{title}</h3>
-                <span className="text-sm text-leaf-600 mt-3 inline-block">Shop collection →</span>
+            <aside className="rounded-2xl bg-white border border-leaf-100 p-6 sm:p-7">
+              <span className="text-xs font-600 uppercase tracking-wider text-leaf-600">Plant Care Spotlight</span>
+              <h3 className="font-display text-2xl font-700 text-leaf-900 mt-2">Jade Plant</h3>
+              <p className="text-sm text-leaf-600 leading-relaxed mt-3">
+                This water-storing succulent prefers bright light. Let the potting mix dry between waterings, and use a well-draining soil mix.
+              </p>
+              <button
+                onClick={() => onShopNow('Indoor Plants')}
+                className="text-sm font-600 text-leaf-700 mt-5 hover:text-leaf-900"
+              >
+                Explore indoor plants →
               </button>
-            ))}
+            </aside>
           </div>
         </div>
       </section>

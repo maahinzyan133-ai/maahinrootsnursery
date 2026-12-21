@@ -59,7 +59,7 @@ export function createApp({ pool, getReady, getSessionMiddleware }) {
   app.use(express.json({ limit: '32kb' }));
   app.use(createHealthRouter(getReady));
   app.get('/favicon.ico', (_req, res, next) => {
-    res.sendFile(path.join(frontendDist, 'maahins-greenloft-logo.svg'), (error) => {
+    res.sendFile(path.join(frontendDist, 'maahin-roots-nursery-badge.png'), (error) => {
       if (error) next(error);
     });
   });

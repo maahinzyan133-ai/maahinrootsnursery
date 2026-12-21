@@ -23,6 +23,11 @@ ready. If MySQL is temporarily unavailable, the server continues serving static
 storefront files, returns `503` for API requests, logs the initialization error,
 and retries with an increasing delay (up to 60 seconds).
 
+On startup, the backend idempotently applies the curated product seed in
+[`migrations/20261221_curated_products.sql`](./migrations/20261221_curated_products.sql).
+Those new products start with zero stock; set real quantities in the admin
+inventory before accepting orders.
+
 ## Local development
 
 1. Create a MySQL database and import [`schema.mysql.sql`](./schema.mysql.sql).

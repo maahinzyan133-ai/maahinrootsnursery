@@ -33,7 +33,7 @@ export function Header({ onNavigate, onHome, onWishlist }: Props) {
         <div className="flex items-center justify-between h-16 lg:h-[4.5rem]">
           {/* Logo */}
           <button onClick={onHome} className="flex items-center gap-2 group flex-shrink-0">
-            <img src="/maahins-greenloft-logo.svg" alt="" width="48" height="48" className="w-10 h-10 lg:w-12 lg:h-12 object-contain rounded-full group-hover:scale-105 transition-transform" />
+            <img src="/maahin-roots-nursery-badge.png" alt="" width="48" height="48" className="w-10 h-10 lg:w-12 lg:h-12 object-contain rounded-full group-hover:scale-105 transition-transform" />
             <div className="text-left">
               <div className="font-display text-base lg:text-xl font-700 text-leaf-900 leading-none">Maahin Roots Nursery</div>
               <div className="hidden sm:block text-[9px] lg:text-[10px] text-coral-500 tracking-[0.2em] uppercase font-600 mt-0.5">{t('bringNature')}</div>
