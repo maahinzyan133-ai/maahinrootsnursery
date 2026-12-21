@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { X, MapPin, Check, Package, CheckCircle2, TicketPercent } from 'lucide-react';
-import { useCart } from '@/lib/cart';
+import { useCart } from '@/lib/cart-context';
 import { api } from '@/lib/api';
 import { formatINR } from '@/lib/constants';
 import { useLanguage } from '@/lib/language';

@@ -9,7 +9,7 @@ export function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <img src="/maahin-roots-nursery-badge.png" alt="Maahin Roots Nursery" className="w-11 h-11 object-contain rounded-full bg-white" />
+              <img src="/maahins-greenloft-logo.svg" alt="" width="44" height="44" className="w-11 h-11 object-contain rounded-full bg-white" />
               <div>
                 <div className="font-display text-xl font-700 text-white leading-none">Maahin Roots</div>
                 <div className="text-xs text-sun-300 tracking-[0.2em] uppercase mt-0.5">Nursery</div>

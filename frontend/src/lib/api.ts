@@ -35,12 +35,14 @@ export async function api<T>(action: string, options: ApiOptions = {}): Promise<
     }
     await new Promise((resolve) => setTimeout(resolve, retryDelay));
   }
-  const result: unknown = await response.json();
+  const isJson = response.headers.get('content-type')?.includes('application/json') ?? false;
+  const result: unknown = isJson ? await response.json() : undefined;
   if (!response.ok) {
     const message = typeof result === 'object' && result !== null && 'error' in result
       ? String(result.error)
       : `Request failed (${response.status}).`;
     throw new Error(message);
   }
+  if (!isJson) throw new Error('The server returned an unexpected response.');
   return result as T;
 }

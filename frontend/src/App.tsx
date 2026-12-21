@@ -1,15 +1,16 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { CartProvider } from '@/lib/cart';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { CartDrawer } from '@/components/CartDrawer';
 import { CheckoutModal } from '@/components/CheckoutModal';
 import { HomePage } from '@/pages/HomePage';
-import { ShopPage } from '@/pages/ShopPage';
-import { AdminPage } from '@/pages/AdminPage';
-import { OrderHistoryPage } from '@/pages/OrderHistoryPage';
-import { WishlistPage } from '@/pages/WishlistPage';
-import { ContentPage } from '@/pages/ContentPage';
+
+const ShopPage = lazy(() => import('@/pages/ShopPage').then(({ ShopPage: Component }) => ({ default: Component })));
+const AdminPage = lazy(() => import('@/pages/AdminPage').then(({ AdminPage: Component }) => ({ default: Component })));
+const OrderHistoryPage = lazy(() => import('@/pages/OrderHistoryPage').then(({ OrderHistoryPage: Component }) => ({ default: Component })));
+const WishlistPage = lazy(() => import('@/pages/WishlistPage').then(({ WishlistPage: Component }) => ({ default: Component })));
+const ContentPage = lazy(() => import('@/pages/ContentPage').then(({ ContentPage: Component }) => ({ default: Component })));
 
 type Page = 'home' | 'shop' | 'admin' | 'orders' | 'wishlist' | 'content';
 
@@ -49,7 +50,9 @@ function App() {
   if (page === 'orders') {
     return (
       <CartProvider>
-        <OrderHistoryPage onBack={() => navigate('home')} />
+        <Suspense fallback={<div className="min-h-screen" />}>
+          <OrderHistoryPage onBack={() => navigate('home')} />
+        </Suspense>
         <CheckoutModal />
       </CartProvider>
     );
@@ -60,7 +63,9 @@ function App() {
       <CartProvider>
         <div className="min-h-screen flex flex-col">
           <Header onNavigate={() => navigate('shop')} onHome={() => navigate('home')} onWishlist={() => navigate('wishlist')} />
-        <WishlistPage onBack={() => navigate('shop')} />
+          <Suspense fallback={<main className="min-h-screen" />}>
+            <WishlistPage onBack={() => navigate('shop')} />
+          </Suspense>
           <Footer />
         </div>
         <CartDrawer />
@@ -74,7 +79,9 @@ function App() {
       <CartProvider>
         <div className="min-h-screen flex flex-col">
           <Header onNavigate={() => navigate('shop')} onHome={() => navigate('home')} onWishlist={() => navigate('wishlist')} />
-          <ContentPage path={window.location.pathname} onBack={() => navigate('home')} />
+          <Suspense fallback={<main className="min-h-screen" />}>
+            <ContentPage path={window.location.pathname} onBack={() => navigate('home')} />
+          </Suspense>
           <Footer />
         </div>
         <CartDrawer />
@@ -86,7 +93,9 @@ function App() {
   if (page === 'admin') {
     return (
       <CartProvider>
-        <AdminPage onExit={() => navigate('home')} />
+        <Suspense fallback={<div className="min-h-screen" />}>
+          <AdminPage onExit={() => navigate('home')} />
+        </Suspense>
         <CheckoutModal />
       </CartProvider>
     );
@@ -107,7 +116,9 @@ function App() {
               onViewAll={() => navigateToShop()}
             />
           ) : (
-            <ShopPage />
+            <Suspense fallback={<div className="min-h-screen" />}>
+              <ShopPage />
+            </Suspense>
           )}
         </main>
         <Footer />

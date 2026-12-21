@@ -6,19 +6,37 @@ hosting.
 
 ## Backend structure
 
-- `server.js` configures the app, database pool, sessions, shared validation,
-  and error handling.
-- `routes/` contains separate Express routers for authentication, catalog,
-  reviews, coupons, delivery, content, administration, and orders.
+- `server.js` starts the HTTP server, retries database/session initialization
+  with bounded backoff, and handles shutdown signals.
+- `app.js` composes middleware, static assets, and the feature routers.
+- `config/` loads and validates environment settings and constructs the MySQL
+  pool and session store.
+- `controllers/` contains extracted request handlers.
+- `middleware/` contains authentication, readiness, security, and error handlers.
+- `routes/` maps HTTP paths to handlers. Coupons and health use dedicated
+  controllers; the other feature routers retain their existing handlers.
+- `utils/` contains request validation and database-row mapping helpers.
 - `schema.mysql.sql` contains the database schema and seed data.
+
+The `GET /health` endpoint reports whether the database and session store are
+ready. If MySQL is temporarily unavailable, the server continues serving static
+storefront files, returns `503` for API requests, logs the initialization error,
+and retries with an increasing delay (up to 60 seconds).
 
 ## Local development
 
 1. Create a MySQL database and import [`schema.mysql.sql`](./schema.mysql.sql).
    This single file contains the complete current database structure and seed data.
-2. Copy `.env.example` to `.env` and set the database connection, a long random
-   `SESSION_SECRET`, administrator email, and bcrypt password hash.
+2. Copy [`backend/.env.example`](./.env.example) to `backend/.env` and set the
+   database connection, a long random `SESSION_SECRET`, administrator email,
+   and bcrypt password hash.
 3. From the project root, run `npm install` and then `npm run dev`.
+
+The Vite development proxy targets the backend on port `3001` by default.
+Set `BACKEND_PORT` to use another local port, or set `API_PROXY_TARGET` to
+provide a complete proxy URL.
+
+Run backend unit tests with `npm test --workspace backend`.
 
 Generate a password hash with:
 

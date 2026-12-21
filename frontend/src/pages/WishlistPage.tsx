@@ -3,7 +3,7 @@ import { ArrowLeft, Heart } from 'lucide-react';
 import { api } from '@/lib/api';
 import { getWishlistIds, wishlistChangeEvent } from '@/lib/wishlist';
 import type { Product } from '@/lib/models';
-import { useCart } from '@/lib/cart';
+import { useCart } from '@/lib/cart-context';
 import { ProductCard } from '@/components/ProductCard';
 import { ProductDetailModal } from '@/components/ProductDetailModal';
 

@@ -1,7 +1,7 @@
 import express from 'express';
 
 export default function registerAuthRoutes(app, dependencies) {
-  const { ApiError, asyncRoute, authLimiter, requiredString, bcrypt } = dependencies;
+  const { ApiError, asyncRoute, authLimiter, requiredString, bcrypt, config } = dependencies;
   const router = express.Router();
 
   router.get('/api/auth/session', (req, res) => {
@@ -15,8 +15,8 @@ export default function registerAuthRoutes(app, dependencies) {
       throw new ApiError(422, 'Password must be between 12 and 200 characters.');
     }
     if (
-      email !== process.env.ADMIN_EMAIL.toLowerCase() ||
-      !await bcrypt.compare(password, process.env.ADMIN_PASSWORD_HASH)
+      email !== config.adminEmail.toLowerCase() ||
+      !await bcrypt.compare(password, config.adminPasswordHash)
     ) {
       throw new ApiError(401, 'Invalid email or password.');
     }
@@ -30,7 +30,7 @@ export default function registerAuthRoutes(app, dependencies) {
   router.post('/api/auth/logout', (req, res, next) => {
     req.session.destroy((error) => {
       if (error) return next(error);
-      res.clearCookie('maahinsgreenloft.sid', { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' });
+      res.clearCookie('maahinsgreenloft.sid', { httpOnly: true, sameSite: 'lax', secure: config.nodeEnv === 'production' });
       res.json({ authenticated: false });
     });
   });

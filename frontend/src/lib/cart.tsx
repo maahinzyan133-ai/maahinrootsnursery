@@ -1,24 +1,7 @@
-import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
+import { useState, useCallback, useEffect, type ReactNode } from 'react';
+import { CartContext, type CartContextValue } from './cart-context';
 import type { CartItem } from './types';
 import type { Product } from './models';
-
-type CartContextValue = {
-  items: CartItem[];
-  isOpen: boolean;
-  openCart: () => void;
-  closeCart: () => void;
-  addToCart: (product: Product) => void;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, delta: number) => void;
-  clearCart: () => void;
-  totalItems: number;
-  subtotal: number;
-  checkoutOpen: boolean;
-  openCheckout: () => void;
-  closeCheckout: () => void;
-};
-
-const CartContext = createContext<CartContextValue | null>(null);
 
 function readSavedCart(): CartItem[] {
   try {
@@ -120,10 +103,4 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
-}
-
-export function useCart() {
-  const ctx = useContext(CartContext);
-  if (!ctx) throw new Error('useCart must be used within CartProvider');
-  return ctx;
 }

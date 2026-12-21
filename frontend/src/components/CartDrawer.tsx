@@ -1,5 +1,5 @@
 import { X, ShoppingBag, Minus, Plus, Trash2, ArrowRight, Truck, MessageCircle } from 'lucide-react';
-import { useCart } from '@/lib/cart';
+import { useCart } from '@/lib/cart-context';
 import { formatINR } from '@/lib/constants';
 import { useStoreSettings, whatsappHref } from '@/lib/useStoreSettings';
 

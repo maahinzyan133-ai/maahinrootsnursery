@@ -3,7 +3,7 @@ import { Search, ChevronLeft, ChevronRight, Sprout, Truck, ShieldCheck, Leaf, Sl
 import { api } from '@/lib/api';
 import type { Product } from '@/lib/models';
 import { CATEGORIES } from '@/lib/constants';
-import { useCart } from '@/lib/cart';
+import { useCart } from '@/lib/cart-context';
 import { ProductCard } from '@/components/ProductCard';
 import { ProductDetailModal } from '@/components/ProductDetailModal';
 import { SEO } from '@/components/SEO';

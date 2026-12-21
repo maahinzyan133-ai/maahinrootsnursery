@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import type { Product } from '@/lib/models';
-import { useCart } from '@/lib/cart';
+import { useCart } from '@/lib/cart-context';
 import { formatINR } from '@/lib/constants';
 import { ProductDetailModal } from '@/components/ProductDetailModal';
 import { ProductImage } from '@/components/ProductImage';
@@ -34,6 +34,31 @@ const CATEGORIES = [
 
 type HomeReview = { id: string; author_name: string; rating: number; comment: string; product_name: string };
 type BlogCard = { id: string; title: string; slug: string; excerpt: string | null; image_url: string | null; video_url: string | null };
+type CatalogSearchInput = { query: string; category?: string };
+type CatalogSearchTool = {
+  name: string;
+  description: string;
+  inputSchema: {
+    type: 'object';
+    properties: {
+      query: { type: 'string'; description: string };
+      category: { type: 'string'; description: string };
+    };
+    required: string[];
+    additionalProperties: boolean;
+  };
+  execute: (input: CatalogSearchInput) => Promise<{ content: { type: 'text'; text: string }[] }>;
+};
+
+declare global {
+  interface Navigator {
+    modelContext?: {
+      registerTool: (tool: CatalogSearchTool) => void;
+    };
+  }
+}
+
+const registeredModelContexts = new WeakSet<object>();
 
 export function HomePage({ onShopNow, onViewAll }: Props) {
   const { addToCart } = useCart();
@@ -58,6 +83,50 @@ export function HomePage({ onShopNow, onViewAll }: Props) {
     api<BlogCard[]>('blogs')
       .then((posts) => setBlogPosts(posts.slice(0, 3)))
       .catch((error: unknown) => console.error('Could not load plant-care articles:', error));
+  }, []);
+
+  useEffect(() => {
+    const modelContext = navigator.modelContext;
+    if (!modelContext || registeredModelContexts.has(modelContext)) return;
+
+    modelContext.registerTool({
+      name: 'search_plants',
+      description: 'Search Maahin Roots Nursery’s public plant catalog by plant name or category. Returns current public prices and stock availability.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: 'Plant name or search phrase.' },
+          category: { type: 'string', description: 'Optional plant category or subcategory.' },
+        },
+        required: ['query'],
+        additionalProperties: false,
+      },
+      execute: async ({ query, category }) => {
+        const products = await api<Product[]>('products');
+        const searchTerm = query.trim().toLowerCase();
+        const categoryFilter = category?.trim().toLowerCase();
+        const matches = products
+          .filter((product) => {
+            const matchesQuery = product.name.toLowerCase().includes(searchTerm)
+              || product.category.toLowerCase().includes(searchTerm)
+              || Boolean(product.subcategory?.toLowerCase().includes(searchTerm));
+            const matchesCategory = !categoryFilter
+              || product.category.toLowerCase() === categoryFilter
+              || product.subcategory?.toLowerCase() === categoryFilter;
+            return matchesQuery && matchesCategory;
+          })
+          .slice(0, 8);
+        const text = matches.length
+          ? matches.map((product) => {
+            const price = formatINR(product.sale_price ?? product.price);
+            const availability = product.stock > 0 ? 'In stock' : 'Out of stock';
+            return `${product.name} — ${price} — ${availability}`;
+          }).join('\n')
+          : 'No matching plants were found in the current catalog.';
+        return { content: [{ type: 'text', text }] };
+      },
+    });
+    registeredModelContexts.add(modelContext);
   }, []);
 
   const subscribe = async (event: FormEvent<HTMLFormElement>) => {
@@ -141,6 +210,12 @@ export function HomePage({ onShopNow, onViewAll }: Props) {
               <div className="relative">
                 <img
                   src="https://images.pexels.com/photos/32557128/pexels-photo-32557128.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
+                  srcSet="https://images.pexels.com/photos/32557128/pexels-photo-32557128.jpeg?auto=compress&cs=tinysrgb&h=320&w=480 480w, https://images.pexels.com/photos/32557128/pexels-photo-32557128.jpeg?auto=compress&cs=tinysrgb&h=430&w=640 640w, https://images.pexels.com/photos/32557128/pexels-photo-32557128.jpeg?auto=compress&cs=tinysrgb&h=520&w=768 768w, https://images.pexels.com/photos/32557128/pexels-photo-32557128.jpeg?auto=compress&cs=tinysrgb&h=650&w=940 940w"
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  width="940"
+                  height="650"
+                  fetchPriority="high"
+                  decoding="async"
                   alt="Maahin Roots Nursery plants and botanical garden"
                   className="rounded-3xl shadow-2xl shadow-black/25 object-cover w-full h-[250px] sm:h-[360px] lg:h-[480px]"
                 />
@@ -275,6 +350,12 @@ export function HomePage({ onShopNow, onViewAll }: Props) {
           <div className="relative order-2 lg:order-1">
             <img
               src="https://images.pexels.com/photos/7616951/pexels-photo-7616951.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
+              srcSet="https://images.pexels.com/photos/7616951/pexels-photo-7616951.jpeg?auto=compress&cs=tinysrgb&h=320&w=480 480w, https://images.pexels.com/photos/7616951/pexels-photo-7616951.jpeg?auto=compress&cs=tinysrgb&h=430&w=640 640w, https://images.pexels.com/photos/7616951/pexels-photo-7616951.jpeg?auto=compress&cs=tinysrgb&h=520&w=768 768w, https://images.pexels.com/photos/7616951/pexels-photo-7616951.jpeg?auto=compress&cs=tinysrgb&h=650&w=940 940w"
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              width="940"
+              height="650"
+              loading="lazy"
+              decoding="async"
               alt="Plant care and landscape support in Patharghata, New Town, Kolkata"
               className="rounded-3xl shadow-xl object-cover w-full h-[260px] sm:h-[360px] lg:h-[440px]"
             />

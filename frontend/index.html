@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/maahins-greenloft-logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://images.pexels.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&display=swap" />
+    <link rel="canonical" href="https://maahinrootsnursary.in/" />
     <title>Maahin Roots Nursery | Bring Nature Into Your Home</title>
     <meta name="description" content="Shop premium indoor and outdoor plants, flowering varieties, fruit saplings and gardening essentials at Maahin Roots Nursery." />
     <meta name="keywords" content="Maahin Roots Nursery, plant nursery India, buy indoor plants, outdoor plants, gardening essentials" />
@@ -25,24 +30,67 @@
     <script type="application/ld+json">
     {
       "@context":"https://schema.org",
-      "@type":"GardenStore",
-      "name":"Maahin Roots Nursery",
-      "description":"Premium botanical nursery and online plant shop.",
-      "url":"https://maahinrootsnursary.in",
-      "logo":"https://maahinrootsnursary.in/maahin-roots-nursery-badge.png",
-      "telephone":"+917585825547",
-      "address":{"@type":"PostalAddress","streetAddress":"Patharghata–Kalikapur Road, near Patharghata Bishnupur Road","addressLocality":"Patharghata, New Town, Kolkata","addressRegion":"West Bengal","postalCode":"700135","addressCountry":"IN"},
-      "areaServed":["Patharghata, New Town, Kolkata","West Bengal","India"],
-      "hasOfferCatalog":{"@type":"OfferCatalog","name":"Plants, Lawn and Landscape Services","itemListElement":[
-        {"@type":"Offer","itemOffered":{"@type":"Product","name":"Indoor Plants"}},
-        {"@type":"Offer","itemOffered":{"@type":"Service","name":"Grass Maintenance"}},
-        {"@type":"Offer","itemOffered":{"@type":"Service","name":"Landscape Design and Maintenance"}}
-      ]}
+      "@graph":[
+        {
+          "@type":["LocalBusiness","GardenStore"],
+          "@id":"https://maahinrootsnursary.in/#business",
+          "name":"Maahin Roots Nursery",
+          "description":"Premium botanical nursery and online plant shop.",
+          "url":"https://maahinrootsnursary.in/",
+          "logo":"https://maahinrootsnursary.in/maahin-roots-nursery-badge.png",
+          "telephone":"+917585825547",
+          "address":{
+            "@type":"PostalAddress",
+            "streetAddress":"Patharghata–Kalikapur Road, near Patharghata Bishnupur Road",
+            "addressLocality":"Patharghata, New Town, Kolkata",
+            "addressRegion":"West Bengal",
+            "postalCode":"700135",
+            "addressCountry":"IN"
+          },
+          "areaServed":["Patharghata, New Town, Kolkata","West Bengal","India"],
+          "hasOfferCatalog":{"@id":"https://maahinrootsnursary.in/#catalog"}
+        },
+        {
+          "@type":"WebSite",
+          "@id":"https://maahinrootsnursary.in/#website",
+          "name":"Maahin Roots Nursery",
+          "url":"https://maahinrootsnursary.in/",
+          "publisher":{"@id":"https://maahinrootsnursary.in/#business"}
+        },
+        {
+          "@type":"OfferCatalog",
+          "@id":"https://maahinrootsnursary.in/#catalog",
+          "name":"Plants, Lawn and Landscape Services",
+          "itemListElement":[
+            {"@type":"Offer","itemOffered":{"@type":"Product","name":"Indoor Plants"}},
+            {"@type":"Offer","itemOffered":{"@type":"Service","name":"Grass Maintenance"}},
+            {"@type":"Offer","itemOffered":{"@type":"Service","name":"Landscape Design and Maintenance"}}
+          ]
+        },
+        {
+          "@type":"Service",
+          "name":"Plant care guidance",
+          "provider":{"@id":"https://maahinrootsnursary.in/#business"},
+          "areaServed":"India"
+        }
+      ]
     }
     </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main>
+        <h1>Maahin Roots Nursery</h1>
+        <p>Shop indoor, outdoor, flowering and fruit plants, plus gardening essentials. Maahin Roots Nursery serves Patharghata, New Town, Kolkata and customers across India.</p>
+        <nav aria-label="Important pages">
+          <a href="/shop">Browse plants and prices</a>
+          <a href="/about">About Maahin Roots Nursery</a>
+          <a href="/contact">Contact the nursery</a>
+          <a href="/terms">Terms and conditions</a>
+        </nav>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
