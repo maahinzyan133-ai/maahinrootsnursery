@@ -79,6 +79,11 @@ app.use(
   }),
 );
 app.use(express.json({ limit: '32kb' }));
+app.get('/favicon.ico', (_req, res, next) => {
+  res.sendFile(path.join(frontendDist, 'maahins-greenloft-logo.svg'), (error) => {
+    if (error) next(error);
+  });
+});
 app.use('/media/blog-videos', express.static(blogVideoDirectory, {
   immutable: true,
   maxAge: '1y',
