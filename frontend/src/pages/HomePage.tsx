@@ -236,7 +236,7 @@ export function HomePage({ onShopNow, onViewAll }: Props) {
                   sizes="(min-width: 1024px) 50vw, 100vw"
                   width="940"
                   height="650"
-                  fetchPriority="high"
+                  fetchpriority="high"
                   decoding="async"
                   alt="Maahin Roots Nursery plants and botanical garden"
                   className="rounded-3xl shadow-2xl shadow-black/25 object-cover w-full h-[250px] sm:h-[360px] lg:h-[480px]"
