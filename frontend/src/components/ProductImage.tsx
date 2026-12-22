@@ -1,5 +1,9 @@
+
 import { useEffect, useState } from 'react';
-import { createPlantPlaceholder, getPlantPhoto } from '@/lib/plant-photos';
+import {
+  createPlantPlaceholder,
+  getPlantPhoto,
+} from '@/lib/plant-photos';
 
 type Props = {
   imageUrl: string | null;
@@ -9,23 +13,40 @@ type Props = {
   className?: string;
 };
 
-export function ProductImage({ imageUrl, name, sku, category, className = '' }: Props) {
-  const mappedPhoto = getPlantPhoto(sku, name);
-  const productImage = imageUrl?.startsWith('data:image/svg+xml,')
-    ? imageUrl
-    : mappedPhoto ?? imageUrl ?? createPlantPlaceholder(name, sku, category);
-  const [src, setSrc] = useState(productImage ?? '');
+export function ProductImage({
+  imageUrl,
+  name,
+  sku,
+  category,
+  className = '',
+}: Props) {
+  const databaseImage = imageUrl?.trim();
+
+  // Database image has priority over the local SKU mapping.
+  const productImage =
+    databaseImage ||
+    getPlantPhoto(sku) ||
+    createPlantPlaceholder(name, sku, category);
+
+  const placeholder = createPlantPlaceholder(name, sku, category);
+
+  const [src, setSrc] = useState(productImage);
 
   useEffect(() => {
-    setSrc(productImage ?? '');
+    setSrc(productImage);
   }, [productImage]);
 
   return (
     <img
-      src={src || createPlantPlaceholder(name, sku, category)}
+      src={src}
       alt={name}
       className={className}
-      onError={() => setSrc('')}
+      loading="lazy"
+      onError={() => {
+        if (src !== placeholder) {
+          setSrc(placeholder);
+        }
+      }}
     />
   );
 }
