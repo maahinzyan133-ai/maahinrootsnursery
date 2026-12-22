@@ -102,7 +102,38 @@ const PHOTO_IDS: Record<string, number> = {
   'FRT-005': 3187119,
 };
 
+const PHOTO_URLS: Record<string, string> = {
+  'FRU-001': 'https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?auto=format&fit=crop&w=900&q=80',
+  'FRU-002': 'https://images.unsplash.com/photo-1622955658214-d05c1c6fcf84?auto=format&fit=crop&w=900&q=80',
+  'FRU-003': 'https://images.unsplash.com/photo-1732472581875-89ff83f18439?auto=format&fit=crop&w=900&q=80',
+  'FRU-004': 'https://images.unsplash.com/photo-1620036924477-c3d6e9ce36fc?auto=format&fit=crop&w=900&q=80',
+  'FRU-005': 'https://images.unsplash.com/photo-1633349202776-39545fa23de7?auto=format&fit=crop&w=900&q=80',
+  'FRU-006': 'https://images.unsplash.com/photo-1663315110779-ffaa2fde4f0b?auto=format&fit=crop&w=900&q=80',
+  'FRU-007': 'https://images.unsplash.com/photo-1717106678334-bd2047ab250b?auto=format&fit=crop&w=900&q=80',
+  'FRU-008': 'https://images.unsplash.com/photo-1597714026720-8f74c62310ba?auto=format&fit=crop&w=900&q=80',
+  'FRU-009': 'https://images.unsplash.com/photo-1757366471921-1549d75b1b63?auto=format&fit=crop&w=900&q=80',
+  'FRU-010': 'https://images.unsplash.com/photo-1631641482600-b3448b29d17a?auto=format&fit=crop&w=900&q=80',
+  'FRU-011': 'https://images.unsplash.com/photo-1664183237682-1987fa120fd2?auto=format&fit=crop&w=900&q=80',
+  'FRU-012': 'https://images.unsplash.com/photo-1705335834319-92a152363ea1?auto=format&fit=crop&w=900&q=80',
+  'FRU-013': 'https://images.unsplash.com/photo-1714040292671-14e9722d1a09?auto=format&fit=crop&w=900&q=80',
+  'FRU-014': 'https://images.unsplash.com/photo-1562753205-f8d7672e5eaa?auto=format&fit=crop&w=900&q=80',
+  'FRU-015': 'https://images.unsplash.com/photo-1788284017758-6e5073046795?auto=format&fit=crop&w=900&q=80',
+  'FRU-016': 'https://images.unsplash.com/photo-1585138774489-caf6e48633b5?auto=format&fit=crop&w=900&q=80',
+  'FRU-017': 'https://images.unsplash.com/photo-1514517315590-0ea51442327c?auto=format&fit=crop&w=900&q=80',
+  'FRU-018': 'https://images.unsplash.com/photo-1671769194818-8ef02e30211b?auto=format&fit=crop&w=900&q=80',
+  'FRU-019': 'https://images.unsplash.com/photo-1676993842546-ff9b61c68abc?auto=format&fit=crop&w=900&q=80',
+  'FRU-020': 'https://images.unsplash.com/photo-1758614308581-9d699ac82a11?auto=format&fit=crop&w=900&q=80',
+  'FRU-021': 'https://images.unsplash.com/photo-1765292745873-8cb43eeefa77?auto=format&fit=crop&w=900&q=80',
+  'FRU-022': 'https://images.unsplash.com/photo-1619371221580-37010721fff3?auto=format&fit=crop&w=900&q=80',
+  'FRU-023': 'https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=900&q=80',
+  'FRU-024': 'https://images.unsplash.com/photo-1660418056478-66fa71ceb526?auto=format&fit=crop&w=900&q=80',
+  'FRU-025': 'https://images.unsplash.com/photo-1537191072641-5e19cc173c6a?auto=format&fit=crop&w=900&q=80',
+};
+
 export function getPlantPhoto(sku: string, name = ''): string | undefined {
+  const photoUrl = PHOTO_URLS[sku];
+  if (photoUrl) return photoUrl;
+
   const photoId = PHOTO_IDS[sku];
   if (photoId) {
     return `https://images.pexels.com/photos/${photoId}/pexels-photo-${photoId}.jpeg?auto=compress&cs=tinysrgb&w=900`;
