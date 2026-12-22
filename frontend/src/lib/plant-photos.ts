@@ -129,6 +129,11 @@ const PHOTO_URLS: Record<string, string> = {
   'FRU-023': 'https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=900&q=80',
   'FRU-024': 'https://images.unsplash.com/photo-1660418056478-66fa71ceb526?auto=format&fit=crop&w=900&q=80',
   'FRU-025': 'https://images.unsplash.com/photo-1537191072641-5e19cc173c6a?auto=format&fit=crop&w=900&q=80',
+    // Indoor Plants
+  'IND-001': 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?auto=format&fit=crop&w=900&q=80',
+  'IND-002': 'https://images.unsplash.com/photo-1593691509543-c55fb32e5cee?auto=format&fit=crop&w=900&q=80',
+  'IND-003': 'https://images.unsplash.com/photo-1593482892290-f54927ae2b77?auto=format&fit=crop&w=900&q=80',
+  'IND-004': 'https://images.unsplash.com/photo-1593691509543-c55fb32e5cee?auto=format&fit=crop&w=900&q=80',
 };
 
 export function getPlantPhoto(sku: string, _name = ''): string | undefined {
