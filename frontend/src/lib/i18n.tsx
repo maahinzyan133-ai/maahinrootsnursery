@@ -3,7 +3,7 @@ import { LanguageContext, type Language } from '@/lib/language';
 
 const translations: Record<Language, Record<string, string>> = {
   en: {
-    home: 'Home', shop: 'Shop', wishlist: 'Wishlist',
+    home: 'Home', shop: 'Shop', categories: 'Categories', blog: 'Blog', contact: 'Contact', wishlist: 'Wishlist',
     whatsapp: 'WhatsApp', checkout: 'Checkout', deliveryAddress: 'Delivery Address',
     contactName: 'Full Name', mobile: 'Mobile Number', pincode: 'PIN Code',
     address: 'Delivery Address', city: 'City', state: 'State', placeOrder: 'Place Order',
@@ -11,7 +11,7 @@ const translations: Record<Language, Record<string, string>> = {
     browsePlants: 'Browse Plants', searchPlants: 'Search plants by name or SKU...',
   },
   hi: {
-    home: 'होम', shop: 'पौधे खरीदें', wishlist: 'पसंदीदा',
+    home: 'होम', shop: 'पौधे खरीदें', categories: 'श्रेणियाँ', blog: 'ब्लॉग', contact: 'संपर्क', wishlist: 'पसंदीदा',
     whatsapp: 'व्हाट्सऐप', checkout: 'ऑर्डर करें', deliveryAddress: 'डिलीवरी पता',
     contactName: 'पूरा नाम', mobile: 'मोबाइल नंबर', pincode: 'पिन कोड',
     address: 'डिलीवरी पता', city: 'शहर', state: 'राज्य', placeOrder: 'ऑर्डर दें',
@@ -19,7 +19,7 @@ const translations: Record<Language, Record<string, string>> = {
     browsePlants: 'पौधे देखें', searchPlants: 'नाम या SKU से पौधे खोजें...',
   },
   bn: {
-    home: 'হোম', shop: 'গাছ কিনুন', wishlist: 'পছন্দের তালিকা',
+    home: 'হোম', shop: 'গাছ কিনুন', categories: 'বিভাগ', blog: 'ব্লগ', contact: 'যোগাযোগ', wishlist: 'পছন্দের তালিকা',
     whatsapp: 'হোয়াটসঅ্যাপ', checkout: 'অর্ডার করুন', deliveryAddress: 'ডেলিভারির ঠিকানা',
     contactName: 'পুরো নাম', mobile: 'মোবাইল নম্বর', pincode: 'পিন কোড',
     address: 'ডেলিভারির ঠিকানা', city: 'শহর', state: 'রাজ্য', placeOrder: 'অর্ডার দিন',

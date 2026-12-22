@@ -10,9 +10,15 @@ type Props = {
   onWishlist: () => void;
 };
 
-const NAV_LINKS: { label: string; action: 'home' | 'shop' }[] = [
-  { label: 'Home', action: 'home' },
-  { label: 'Shop', action: 'shop' },
+const NAV_LINKS: (
+  | { label: 'home' | 'shop' | 'categories'; action: 'home' | 'shop' }
+  | { label: 'blog' | 'contact'; href: string }
+)[] = [
+  { label: 'home', action: 'home' },
+  { label: 'shop', action: 'shop' },
+  { label: 'categories', action: 'shop' },
+  { label: 'blog', href: '/blog' },
+  { label: 'contact', href: '/contact' },
 ];
 
 export function Header({ onNavigate, onHome, onWishlist }: Props) {
@@ -43,9 +49,15 @@ export function Header({ onNavigate, onHome, onWishlist }: Props) {
           {/* Desktop nav */}
           <nav className="hidden lg:flex items-center gap-0.5">
             {NAV_LINKS.map((link) => (
-              <button key={link.label} onClick={() => go(link.action)} className="px-3.5 py-2 text-sm font-500 text-leaf-800 hover:text-leaf-600 hover:bg-leaf-50 rounded-lg transition-colors">
-                {t(link.action)}
-              </button>
+              'href' in link ? (
+                <a key={link.label} href={link.href} className="px-3.5 py-2 text-sm font-500 text-leaf-800 hover:text-leaf-600 hover:bg-leaf-50 rounded-lg transition-colors">
+                  {t(link.label)}
+                </a>
+              ) : (
+                <button key={link.label} onClick={() => go(link.action)} className="px-3.5 py-2 text-sm font-500 text-leaf-800 hover:text-leaf-600 hover:bg-leaf-50 rounded-lg transition-colors">
+                  {t(link.label)}
+                </button>
+              )
             ))}
             <button onClick={onWishlist} className="px-3.5 py-2 text-sm font-500 text-leaf-800 hover:text-leaf-600 hover:bg-leaf-50 rounded-lg transition-colors">
               {t('wishlist')}
@@ -95,10 +107,17 @@ export function Header({ onNavigate, onHome, onWishlist }: Props) {
           <div className="lg:hidden pb-4 pt-2 animate-fade-in">
             <nav className="grid grid-cols-2 gap-2 rounded-2xl bg-gradient-to-br from-leaf-50 via-white to-sun-50 p-2">
               {NAV_LINKS.map((link) => (
-                <button key={link.label} onClick={() => go(link.action)} className="flex items-center gap-2 px-4 py-3 text-left text-sm font-600 text-leaf-800 hover:bg-white rounded-xl transition-colors">
+                'href' in link ? (
+                  <a key={link.label} href={link.href} onClick={() => setMobileOpen(false)} className="flex items-center gap-2 px-4 py-3 text-left text-sm font-600 text-leaf-800 hover:bg-white rounded-xl transition-colors">
+                    <Leaf className="w-4 h-4 text-leaf-400" />
+                    {t(link.label)}
+                  </a>
+                ) : (
+                  <button key={link.label} onClick={() => go(link.action)} className="flex items-center gap-2 px-4 py-3 text-left text-sm font-600 text-leaf-800 hover:bg-white rounded-xl transition-colors">
                   <Leaf className="w-4 h-4 text-leaf-400" />
-                  {link.label}
-                </button>
+                    {t(link.label)}
+                  </button>
+                )
               ))}
               <button onClick={() => { onWishlist(); setMobileOpen(false); }} className="flex items-center gap-2 px-4 py-3 text-left text-sm font-600 text-leaf-800 hover:bg-white rounded-xl transition-colors">
                 <Heart className="w-4 h-4 text-leaf-400" />
