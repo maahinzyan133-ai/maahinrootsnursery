@@ -33,8 +33,8 @@ inventory before accepting orders.
 1. Create a MySQL database and import [`schema.mysql.sql`](./schema.mysql.sql).
    This single file contains the complete current database structure and seed data.
 2. Copy [`backend/.env.example`](./.env.example) to `backend/.env` and set the
-   database connection, a long random `SESSION_SECRET`, administrator email,
-   and bcrypt password hash.
+   database connection (`DATABASE_URL` or the individual `DB_*` settings), a
+   long random `SESSION_SECRET`, administrator email, and bcrypt password hash.
 3. From the project root, run `npm install` and then `npm run dev`.
 
 The Vite development proxy targets the backend on port `3001` by default.

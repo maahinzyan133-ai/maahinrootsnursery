@@ -1,7 +1,10 @@
-import { readFile } from 'node:fs/promises';
 import mysql from 'mysql2/promise';
 
 export function createDatabasePool(databaseConfig) {
+  if (databaseConfig.url) {
+    return mysql.createPool(databaseConfig.url);
+  }
+
   return mysql.createPool({
     host: databaseConfig.host,
     port: databaseConfig.port,
@@ -19,18 +22,15 @@ export function createDatabasePool(databaseConfig) {
 export async function initializeDatabase(pool) {
   await pool.query('SELECT 1');
 
-  const [columns] = await pool.query("SHOW COLUMNS FROM blogs LIKE 'video_url'");
+  const [columns] = await pool.query(
+    "SHOW COLUMNS FROM blogs LIKE 'video_url'"
+  );
+
   if (!columns.length) {
-    try {
-      await pool.query('ALTER TABLE blogs ADD COLUMN video_url TEXT NULL AFTER image_url');
-    } catch (error) {
-      if (error.code !== 'ER_DUP_FIELDNAME') throw error;
-    }
+    await pool.query(
+      'ALTER TABLE blogs ADD COLUMN video_url TEXT NULL AFTER image_url'
+    );
   }
 
-  const curatedProductsSql = await readFile(
-    new URL('../migrations/20261221_curated_products.sql', import.meta.url),
-    'utf8',
-  );
-  await pool.query(curatedProductsSql);
+  console.log('Database initialization completed.');
 }

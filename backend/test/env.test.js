@@ -22,6 +22,19 @@ test('loads validated runtime settings and Hostinger port', () => {
   assert.equal(Object.isFrozen(config), true);
 });
 
+test('loads a MySQL DATABASE_URL without requiring split database variables', () => {
+  const config = loadConfig({
+    SESSION_SECRET: 's'.repeat(32),
+    ADMIN_EMAIL: 'admin@example.com',
+    ADMIN_PASSWORD_HASH: '$2b$12$hash',
+    DATABASE_URL: 'mysql://nursery:secret@db.example.com:3306/nursery',
+  });
+
+  assert.deepEqual(config.database, {
+    url: 'mysql://nursery:secret@db.example.com:3306/nursery',
+  });
+});
+
 test('rejects missing credentials and invalid ports explicitly', () => {
   assert.throws(
     () => loadConfig({ ...validEnvironment, DB_HOST: '' }),
@@ -30,5 +43,18 @@ test('rejects missing credentials and invalid ports explicitly', () => {
   assert.throws(
     () => loadConfig({ ...validEnvironment, PORT: '0' }),
     /PORT must be a valid TCP port/,
+  );
+  assert.throws(
+    () => loadConfig({
+      SESSION_SECRET: 's'.repeat(32),
+      ADMIN_EMAIL: 'admin@example.com',
+      ADMIN_PASSWORD_HASH: '$2b$12$hash',
+      DATABASE_URL: 'https://db.example.com/nursery',
+    }),
+    /DATABASE_URL must (be valid|include) a mysql:\/\//,
+  );
+  assert.throws(
+    () => loadConfig({ ...validEnvironment, NODE_ENV: 'production', DB_PASSWORD: '' }),
+    /DB_PASSWORD/,
   );
 });
