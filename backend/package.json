@@ -1,0 +1,26 @@
+{
+  "name": "maahins-greenloft-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "npm --prefix ../frontend run build",
+    "postinstall": "npm --prefix ../frontend install",
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "hash-password": "node hash-password.js",
+    "seed-quotation": "node seed-quotation-products.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-mysql-session": "^3.0.3",
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.18.2",
+    "helmet": "^8.1.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.24.6"
+  }
+}

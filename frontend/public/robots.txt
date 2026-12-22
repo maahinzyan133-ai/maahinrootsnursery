@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /orders
+Disallow: /wishlist
+
+Content-Signal: search=yes, ai-train=no
+Sitemap: https://maahinrootsnursary.in/sitemap.xml
