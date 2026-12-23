@@ -1,6 +1,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import {
+  createPlantPlaceholder,
   getPlantPhoto,
   isGeneratedPlaceholderUrl,
 } from '@/lib/plant-photos';
@@ -21,18 +22,23 @@ export function ProductImage({
   className = '',
 }: Props) {
   const candidates = useMemo(() => {
-    const skuImage = getPlantPhoto(sku);
+    const rawImageUrl = imageUrl?.trim();
+    const isGeneratedFallback =
+      rawImageUrl?.startsWith('data:image/svg+xml') ||
+      rawImageUrl === '/plant-placeholder.webp';
+    const skuImage = isGeneratedFallback ? undefined : getPlantPhoto(sku);
     const databaseImage = isGeneratedPlaceholderUrl(imageUrl)
       ? undefined
-      : imageUrl?.trim();
+      : rawImageUrl;
+    const fallbackImage = createPlantPlaceholder(name, sku, category);
 
     return [
       ...new Set(
-        [skuImage, databaseImage, '/plant-placeholder.webp']
+        [databaseImage, skuImage, fallbackImage]
           .filter((value): value is string => Boolean(value))
       ),
     ];
-  }, [sku, imageUrl]);
+  }, [sku, name, category, imageUrl]);
 
   const [imageIndex, setImageIndex] = useState(0);
 

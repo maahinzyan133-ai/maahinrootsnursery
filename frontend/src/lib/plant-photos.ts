@@ -157,8 +157,14 @@ export function getPlantPhoto(sku: string, _name = ''): string | undefined {
 export function isGeneratedPlaceholderUrl(value: string | null | undefined): boolean {
   if (!value) return true;
 
+  const trimmed = value.trim();
+  if (
+    trimmed.startsWith('data:image/svg+xml') ||
+    trimmed === '/plant-placeholder.webp'
+  ) return true;
+
   try {
-    const url = new URL(value.trim());
+    const url = new URL(trimmed);
     const host = url.hostname.toLowerCase();
     return (
       host === 'loremflickr.com' ||

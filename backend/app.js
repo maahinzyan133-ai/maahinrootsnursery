@@ -52,7 +52,7 @@ export function createApp({ pool, getReady, getSessionMiddleware }) {
     contentSecurityPolicy: {
       directives: {
         ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-        'img-src': ["'self'", 'data:', 'blob:', 'https://images.pexels.com'],
+        'img-src': ["'self'", 'data:', 'blob:', 'https://images.pexels.com', 'https://images.unsplash.com'],
       },
     },
   }));
