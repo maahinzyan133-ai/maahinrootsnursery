@@ -1,7 +1,6 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  createPlantPlaceholder,
   getPlantPhoto,
   isGeneratedPlaceholderUrl,
 } from '@/lib/plant-photos';
@@ -21,19 +20,27 @@ export function ProductImage({
   category,
   className = '',
 }: Props) {
-  const databaseImage = isGeneratedPlaceholderUrl(imageUrl) ? undefined : imageUrl?.trim();
+  const candidates = useMemo(() => {
+    const skuImage = getPlantPhoto(sku);
+    const databaseImage = isGeneratedPlaceholderUrl(imageUrl)
+      ? undefined
+      : imageUrl?.trim();
 
-  // Database image has priority over the local SKU mapping.
-  const skuImage = getPlantPhoto(sku);
-  const placeholder = createPlantPlaceholder(name, sku, category);
-  const productImage = databaseImage || skuImage || placeholder;
-  const fallbackImage = databaseImage && skuImage ? skuImage : placeholder;
+    return [
+      ...new Set(
+        [skuImage, databaseImage, '/plant-placeholder.webp']
+          .filter((value): value is string => Boolean(value))
+      ),
+    ];
+  }, [sku, imageUrl]);
 
-  const [src, setSrc] = useState(productImage);
+  const [imageIndex, setImageIndex] = useState(0);
 
   useEffect(() => {
-    setSrc(productImage);
-  }, [productImage]);
+    setImageIndex(0);
+  }, [sku, imageUrl]);
+
+  const src = candidates[imageIndex] || '/plant-placeholder.webp';
 
   return (
     <img
@@ -42,11 +49,9 @@ export function ProductImage({
       className={className}
       loading="lazy"
       onError={() => {
-        if (src !== fallbackImage) {
-          setSrc(fallbackImage);
-        } else if (src !== placeholder) {
-          setSrc(placeholder);
-        }
+        setImageIndex((current) =>
+          Math.min(current + 1, candidates.length - 1)
+        );
       }}
     />
   );
