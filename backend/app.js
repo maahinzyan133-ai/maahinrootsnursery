@@ -23,6 +23,7 @@ import registerContentRoutes from './routes/content.js';
 import registerAdminRoutes from './routes/admin.js';
 import registerOrdersRoutes from './routes/orders.js';
 import createHealthRouter from './routes/health.js';
+import { buildSitemapXml } from './utils/sitemap.js';
 
 const frontendDist = fileURLToPath(new URL('../frontend/dist/', import.meta.url));
 const blogVideoDirectory = fileURLToPath(new URL('./uploads/blog-videos/', import.meta.url));
@@ -63,6 +64,14 @@ export function createApp({ pool, getReady, getSessionMiddleware }) {
       if (error) next(error);
     });
   });
+  app.get('/sitemap.xml', asyncRoute(async (_req, res) => {
+    if (!getReady()) {
+      res.set('Retry-After', '1');
+      return res.status(503).type('text/plain').send('The application is starting up.');
+    }
+    const [products] = await pool.query('SELECT id FROM products WHERE is_active = 1 AND stock > 0 ORDER BY id');
+    res.type('application/xml').send(buildSitemapXml(products.map((product) => product.id)));
+  }));
   app.use((req, res, next) => {
     if (req.path !== '/') return next();
 

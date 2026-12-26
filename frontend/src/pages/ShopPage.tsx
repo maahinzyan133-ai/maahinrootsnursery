@@ -7,6 +7,7 @@ import { useCart } from '@/lib/cart-context';
 import { ProductCard } from '@/components/ProductCard';
 import { ProductDetailModal } from '@/components/ProductDetailModal';
 import { getUniquePlantImages } from '@/lib/plant-photos';
+import { matchesProductSearch } from '@/lib/product-search';
 import { SEO } from '@/components/SEO';
 import { useStoreSettings } from '@/lib/useStoreSettings';
 
@@ -62,8 +63,10 @@ export function ShopPage() {
 
   useEffect(() => {
     const syncCategoryFromUrl = () => {
-      const requested = new URLSearchParams(window.location.search).get('category');
-      setActiveFilter(requested || 'All Plants');
+      const params = new URLSearchParams(window.location.search);
+      setActiveFilter(params.get('category') || 'All Plants');
+      const requestedProduct = params.get('product');
+      setSelectedProduct(products.find((product) => product.id === requestedProduct) ?? null);
       setPage(1);
     };
 
@@ -73,7 +76,14 @@ export function ShopPage() {
       window.removeEventListener('popstate', syncCategoryFromUrl);
       window.removeEventListener('shop-category-change', syncCategoryFromUrl);
     };
-  }, []);
+  }, [products]);
+
+  useEffect(() => {
+    const requestedProduct = new URLSearchParams(window.location.search).get('product');
+    if (requestedProduct) {
+      setSelectedProduct(products.find((product) => product.id === requestedProduct) ?? null);
+    }
+  }, [products]);
 
   useEffect(() => {
     api<{ name: string; parent_id: number | null }[]>('categories')
@@ -115,8 +125,7 @@ export function ShopPage() {
     if (minPrice) list = list.filter((p) => (p.sale_price ?? p.price) >= Number(minPrice));
     if (maxPrice) list = list.filter((p) => (p.sale_price ?? p.price) <= Number(maxPrice));
     if (search.trim()) {
-      const q = search.toLowerCase();
-      list = list.filter((p) => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q));
+      list = list.filter((product) => matchesProductSearch(product, search));
     }
     const eff = (p: Product) => p.sale_price ?? p.price;
     switch (sort) {
@@ -149,6 +158,23 @@ export function ShopPage() {
   ), [categories, products]);
 
   const handleFilterChange = (f: string) => { setActiveFilter(f); setPage(1); };
+  const openProduct = (product: Product) => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('product') !== product.id) {
+      url.pathname = '/shop';
+      url.searchParams.set('product', product.id);
+      window.history.pushState({}, '', url);
+    }
+    setSelectedProduct(product);
+  };
+  const closeProduct = () => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('product')) {
+      url.searchParams.delete('product');
+      window.history.replaceState({}, '', url);
+    }
+    setSelectedProduct(null);
+  };
   const visibleFilters = showAllFilters ? categories : categories.slice(0, 8);
 
   return (
@@ -186,7 +212,7 @@ export function ShopPage() {
               type="text"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              placeholder="Search plants by name or SKU..."
+              placeholder="Search plants by name, category, care, or SKU..."
               className="w-full pl-12 pr-4 py-3.5 bg-white rounded-2xl text-sm text-leaf-900 placeholder:text-leaf-400 shadow-lg focus:outline-none focus:ring-4 focus:ring-sun-400/50 transition-all"
             />
           </div>
@@ -319,7 +345,7 @@ export function ShopPage() {
                 key={p.id}
                 product={p}
                 onAddToCart={addToCart}
-                onViewDetails={setSelectedProduct}
+                onViewDetails={openProduct}
                 index={i}
               />
             ))}
@@ -364,7 +390,7 @@ export function ShopPage() {
 
       <ProductDetailModal
         product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
+        onClose={closeProduct}
         onAddToCart={addToCart}
       />
     </div>

@@ -47,6 +47,22 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: Props) {
   const hasDiscount = Boolean(product && product.sale_price !== null && product.sale_price < product.price);
   const outOfStock = product?.stock === 0;
   const avgRating = reviews.length > 0 ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
+  const productUrl = product
+    ? new URL(`/shop?product=${encodeURIComponent(product.id)}`, window.location.origin).toString()
+    : undefined;
+  const productDescription = product?.description ?? (product ? `Shop ${product.name} at Maahin Roots Nursery.` : undefined);
+  const productKeywords = product
+    ? [
+        product.name,
+        product.sku,
+        product.category,
+        product.subcategory,
+        product.description,
+        product.light_needs,
+        product.water_frequency,
+        product.care_tips,
+      ].filter(Boolean).join(', ')
+    : undefined;
   const productSchema = useMemo(() => product ? ({
       '@context': 'https://schema.org',
       '@type': 'Product',
@@ -60,10 +76,10 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: Props) {
         priceCurrency: 'INR',
         price: salePrice,
         availability: outOfStock ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
-        url: window.location.href,
+        url: productUrl,
       },
       aggregateRating: reviews.length ? { '@type': 'AggregateRating', ratingValue: avgRating, reviewCount: reviews.length } : undefined,
-    }) : undefined, [product, salePrice, outOfStock, reviews.length, avgRating]);
+    }) : undefined, [product, productUrl, salePrice, outOfStock, reviews.length, avgRating]);
 
   if (!product) return null;
 
@@ -100,7 +116,15 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <SEO title={`${product.name} | Maahin Roots Nursery`} description={product.description ?? `Shop ${product.name} at Maahin Roots Nursery.`} structuredData={productSchema} />
+      <SEO
+        title={`${product.name} | Maahin Roots Nursery`}
+        description={productDescription}
+        keywords={productKeywords}
+        canonicalUrl={productUrl}
+        image={product.image_url ?? new URL('/maahin-roots-nursery-badge.png', window.location.origin).toString()}
+        type="product"
+        structuredData={productSchema}
+      />
       <div className="absolute inset-0 bg-leaf-950/60 backdrop-blur-sm animate-fade-in" onClick={onClose} />
       <div className="relative bg-white rounded-t-3xl sm:rounded-3xl max-w-4xl w-full max-h-[92vh] sm:max-h-[88vh] overflow-y-auto scrollbar-hide animate-scale-in shadow-2xl">
         <button

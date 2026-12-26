@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { loadConfig } from '../config/env.js';
+
+process.env.SESSION_SECRET ||= 't'.repeat(32);
+process.env.ADMIN_EMAIL ||= 'test@example.com';
+process.env.ADMIN_PASSWORD_HASH ||= '$2b$12$test';
+process.env.DB_HOST ||= 'localhost';
+process.env.DB_NAME ||= 'nursery';
+process.env.DB_USER ||= 'nursery';
+process.env.DB_PASSWORD ??= '';
+
+const { loadConfig } = await import('../config/env.js');
 
 const validEnvironment = {
   SESSION_SECRET: 's'.repeat(32),

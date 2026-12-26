@@ -14,15 +14,11 @@ test('database initialization checks connectivity and adds the blog video column
 
   await initializeDatabase(pool);
 
-  assert.deepEqual(queries.slice(0, 3), [
+  assert.deepEqual(queries, [
     'SELECT 1',
     "SHOW COLUMNS FROM blogs LIKE 'video_url'",
     'ALTER TABLE blogs ADD COLUMN video_url TEXT NULL AFTER image_url',
   ]);
-  assert.equal(queries.length, 4);
-  assert.match(queries[3], /^INSERT IGNORE INTO products/);
-  assert.match(queries[3], /Alphonso Mango Sapling/);
-  assert.match(queries[3], /Doob Grass \(Bermuda Grass\)/);
 });
 
 test('database initialization does not hide unrelated migration failures', async () => {

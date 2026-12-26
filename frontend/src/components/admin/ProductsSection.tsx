@@ -3,6 +3,7 @@ import { Plus, Search, Pencil, Trash2, X, Package } from 'lucide-react';
 import type { Product } from '@/lib/models';
 import { CATEGORIES, formatINR } from '@/lib/constants';
 import { api } from '@/lib/api';
+import { matchesProductSearch } from '@/lib/product-search';
 
 type Props = {
   products: Product[];
@@ -52,8 +53,7 @@ export function ProductsSection({ products, onSave, onDelete }: Props) {
       list = list.filter((p) => p.category === categoryFilter);
     }
     if (search.trim()) {
-      const q = search.toLowerCase();
-      list = list.filter((p) => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q));
+      list = list.filter((product) => matchesProductSearch(product, search));
     }
     return list;
   }, [products, search, categoryFilter]);
@@ -77,7 +77,7 @@ export function ProductsSection({ products, onSave, onDelete }: Props) {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name or SKU..."
+            placeholder="Search products by name, category, care, or SKU..."
             className="w-full pl-11 pr-4 py-2.5 bg-white border border-leaf-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-leaf-400"
           />
         </div>

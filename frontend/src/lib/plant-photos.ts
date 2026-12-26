@@ -136,7 +136,7 @@ const PHOTO_URLS: Record<string, string> = {
   'IND-004': 'https://images.unsplash.com/photo-1593691509543-c55fb32e5cee?auto=format&fit=crop&w=900&q=80',
 };
 
-export function getPlantPhoto(sku: string, _name = ''): string | undefined {
+export function getPlantPhoto(sku: string): string | undefined {
   const photoUrl = PHOTO_URLS[sku];
   if (photoUrl) return photoUrl;
 
